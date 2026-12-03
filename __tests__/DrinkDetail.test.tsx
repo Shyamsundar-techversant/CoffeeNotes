@@ -34,5 +34,7 @@ test('sets the header and content from the drink id', () => {
   });
 
   expect(mockSetOptions).toHaveBeenCalledWith({ title: 'Cappuccino' });
-  expect(JSON.stringify(renderer!.toJSON())).toContain('Cappuccino');
+  expect(
+    renderer!.root.findAll(node => node.props.children === 'Cappuccino'),
+  ).not.toHaveLength(0);
 });

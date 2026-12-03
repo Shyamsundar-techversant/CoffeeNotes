@@ -4,10 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import StaticVariables from '../../preference/StaticVariables';
-import type { RootStackParamList } from '../../services/Navigation/types';
+import type { HomeStackParamList } from '../../services/Navigation/types';
 import styles from './style';
 
-type HomeNavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type HomeNavigationProp = NativeStackNavigationProp<HomeStackParamList>;
 
 export default function Home() {
   const navigation = useNavigation<HomeNavigationProp>();

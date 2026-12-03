@@ -5,12 +5,12 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import StaticVariables from '../../preference/StaticVariables';
 import { drinks } from '../../models/data/drinks';
-import type { RootStackParamList } from '../../services/Navigation/types';
+import type { HomeStackParamList } from '../../services/Navigation/types';
 import DrinkRow from './components/DrinkRow';
 import styles from './style';
 
 export default function CoffeeMenu() {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
 
   return (
     <SafeAreaView style={styles.safeArea}>
