@@ -2,12 +2,20 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import type { CompositeNavigationProp } from '@react-navigation/native';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import StaticVariables from '../../preference/StaticVariables';
-import type { HomeStackParamList } from '../../services/Navigation/types';
+import type {
+  MainTabParamList,
+  RootStackParamList,
+} from '../../services/Navigation/types';
 import styles from './style';
 
-type HomeNavigationProp = NativeStackNavigationProp<HomeStackParamList>;
+type HomeNavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<MainTabParamList>,
+  NativeStackNavigationProp<RootStackParamList>
+>;
 
 export default function Home() {
   const navigation = useNavigation<HomeNavigationProp>();

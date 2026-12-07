@@ -6,14 +6,14 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import StaticVariables from '../../preference/StaticVariables';
 import { drinks } from '../../models/data/drinks';
-import type { HomeStackParamList } from '../../services/Navigation/types';
+import type { RootStackParamList } from '../../services/Navigation/types';
 import styles from './style';
 
 export default function DrinkDetail() {
   const route = useRoute<
-    RouteProp<HomeStackParamList, typeof StaticVariables.PAGE_DRINK_DETAIL>
+    RouteProp<RootStackParamList, typeof StaticVariables.PAGE_DRINK_DETAIL>
   >();
-  const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const drink = drinks.find(item => item.id === route.params?.drinkId);
 
   useLayoutEffect(() => {

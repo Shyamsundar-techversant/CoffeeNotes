@@ -1,16 +1,22 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
+import type { ImageSourcePropType } from 'react-native';
 import styles from './style';
 
 type HeaderTitleProps = {
-  emoji: string;
+  image: ImageSourcePropType;
+  iconSize?: number;
   title: string;
 };
 
-export default function HeaderTitle({ emoji, title }: HeaderTitleProps) {
+export default function HeaderTitle({ image, iconSize, title }: HeaderTitleProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.emoji}>{emoji}</Text>
+      <Image
+        resizeMode="contain"
+        source={image}
+        style={[styles.icon, iconSize ? { height: iconSize, width: iconSize } : null]}
+      />
       <Text style={styles.title}>{title}</Text>
     </View>
   );

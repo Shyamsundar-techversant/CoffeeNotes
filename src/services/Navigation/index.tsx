@@ -1,11 +1,11 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import TabStack from './TabStack';
+import RootStack from './RootStack';
 
 export default function Navigation() {
   return (
     <NavigationContainer>
-      <TabStack />
+      <RootStack />
     </NavigationContainer>
   );
 }

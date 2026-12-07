@@ -6,9 +6,10 @@ export default StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
   },
-  emoji: {
-    fontSize: theme.fontSize.md,
+  icon: {
+    height: theme.fontSize.md,
     marginRight: theme.spacing.sm,
+    width: theme.fontSize.md,
   },
   title: {
     color: theme.colors.text,

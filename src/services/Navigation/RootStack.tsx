@@ -3,22 +3,24 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import StaticVariables from '../../preference/StaticVariables';
 import CoffeeMenu from '../../modules/CoffeeMenu';
 import DrinkDetail from '../../modules/DrinkDetail';
-import Home from '../../modules/Home';
 import Notes from '../../modules/Notes';
 import HeaderTitle from '../../components/Navigation/HeaderTitle';
 import Colors from '../../theme/Colors';
-import type { HomeStackParamList } from './types';
+import DrawerStack from './DrawerStack';
+import type { RootStackParamList } from './types';
 
-const Stack = createNativeStackNavigator<HomeStackParamList>();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
-const renderHomeHeader = () => <HeaderTitle emoji="☕" title="Coffee Corner" />;
-const renderNotesHeader = () => <HeaderTitle emoji="📝" title="My Notes" />;
-const renderCoffeeMenuHeader = () => <HeaderTitle emoji="📋" title="Our Drinks" />;
+const notesIcon = require('../../../assets/notes.png');
+const coffeeIcon = require('../../../assets/coffee.png');
 
-export default function HomeStack() {
+const renderNotesHeader = () => <HeaderTitle image={notesIcon} title="My Notes" />;
+const renderCoffeeMenuHeader = () => <HeaderTitle image={coffeeIcon} title="Our Drinks" />;
+
+export default function RootStack() {
   return (
     <Stack.Navigator
-      initialRouteName={StaticVariables.PAGE_HOME}
+      initialRouteName={StaticVariables.PAGE_DRAWER}
       screenOptions={{
         headerStyle: { backgroundColor: Colors.background },
         headerTintColor: Colors.text,
@@ -27,25 +29,19 @@ export default function HomeStack() {
       }}
     >
       <Stack.Screen
-        name={StaticVariables.PAGE_HOME}
-        component={Home}
-        options={{
-          headerTitle: renderHomeHeader,
-        }}
-      />
-      <Stack.Screen
-        name={StaticVariables.PAGE_NOTES}
-        component={Notes}
-        options={{
-          headerTitle: renderNotesHeader,
-        }}
+        name={StaticVariables.PAGE_DRAWER}
+        component={DrawerStack}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name={StaticVariables.PAGE_COFFEE_MENU}
         component={CoffeeMenu}
-        options={{
-          headerTitle: renderCoffeeMenuHeader,
-        }}
+        options={{ headerTitle: renderCoffeeMenuHeader }}
+      />
+      <Stack.Screen
+        name={StaticVariables.PAGE_NOTES}
+        component={Notes}
+        options={{ headerTitle: renderNotesHeader }}
       />
       <Stack.Screen name={StaticVariables.PAGE_DRINK_DETAIL} component={DrinkDetail} />
     </Stack.Navigator>
