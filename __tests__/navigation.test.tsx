@@ -7,6 +7,8 @@ test('defines the drawer, root stack, tab routes, and four coffee drinks', () =>
     'CoffeeMenu',
     'Notes',
     'DrinkDetail',
+    'FoodMenu',
+    'RecipeDetail',
     'MainTabs',
     'About',
     'Contact',

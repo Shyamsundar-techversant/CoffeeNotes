@@ -43,6 +43,13 @@ export default function Home() {
           <Text style={[styles.buttonText, styles.outlineButtonText]}>My notes</Text>
         </Pressable>
 
+        <Pressable
+          onPress={() => navigation.navigate(StaticVariables.PAGE_FOOD_MENU)}
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        >
+          <Text style={styles.buttonText}>Food menu</Text>
+        </Pressable>
+
         <Text style={styles.footer}>A quiet place for your next good idea.</Text>
       </View>
     </SafeAreaView>

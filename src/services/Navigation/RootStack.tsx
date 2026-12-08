@@ -3,7 +3,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import StaticVariables from '../../preference/StaticVariables';
 import CoffeeMenu from '../../modules/CoffeeMenu';
 import DrinkDetail from '../../modules/DrinkDetail';
+import FoodMenu from '../../modules/FoodMenu';
 import Notes from '../../modules/Notes';
+import RecipeDetail from '../../modules/RecipeDetail';
 import HeaderTitle from '../../components/Navigation/HeaderTitle';
 import Colors from '../../theme/Colors';
 import DrawerStack from './DrawerStack';
@@ -44,6 +46,12 @@ export default function RootStack() {
         options={{ headerTitle: renderNotesHeader }}
       />
       <Stack.Screen name={StaticVariables.PAGE_DRINK_DETAIL} component={DrinkDetail} />
+      <Stack.Screen
+        name={StaticVariables.PAGE_FOOD_MENU}
+        component={FoodMenu}
+        options={{ title: 'Food Menu' }}
+      />
+      <Stack.Screen name={StaticVariables.PAGE_RECIPE_DETAIL} component={RecipeDetail} />
     </Stack.Navigator>
   );
 }

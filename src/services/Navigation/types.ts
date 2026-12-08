@@ -18,4 +18,6 @@ export type RootStackParamList = {
   [StaticVariables.PAGE_COFFEE_MENU]: undefined;
   [StaticVariables.PAGE_NOTES]: undefined;
   [StaticVariables.PAGE_DRINK_DETAIL]: { drinkId: string };
+  [StaticVariables.PAGE_FOOD_MENU]: undefined;
+  [StaticVariables.PAGE_RECIPE_DETAIL]: { recipeId: number };
 };
