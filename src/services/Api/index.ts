@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ConfigSettings from '../../preference/ConfigSettings';
-import type { Recipe, RecipeSummary, RecipesResponse } from './types';
+import type { LoginResponse, Recipe, RecipeSummary, RecipesResponse } from './types';
 
 const api = axios.create({
   baseURL: ConfigSettings.baseUrl,
@@ -28,6 +28,14 @@ export const addRecipe = async (
     { name, cuisine },
     { params: { delay: 3000 } },
   );
+  return response.data;
+};
+
+export const loginUser = async (
+  username: string,
+  password: string,
+): Promise<LoginResponse> => {
+  const response = await api.post<LoginResponse>('/auth/login', { username, password });
   return response.data;
 };
 

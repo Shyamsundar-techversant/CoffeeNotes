@@ -14,6 +14,7 @@ export type DrawerParamList = {
 };
 
 export type RootStackParamList = {
+  [StaticVariables.PAGE_LOGIN]: undefined;
   [StaticVariables.PAGE_DRAWER]: NavigatorScreenParams<DrawerParamList>;
   [StaticVariables.PAGE_COFFEE_MENU]: undefined;
   [StaticVariables.PAGE_NOTES]: undefined;

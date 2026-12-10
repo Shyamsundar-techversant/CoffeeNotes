@@ -13,3 +13,18 @@ jest.mock('@react-navigation/drawer', () => {
 });
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+jest.mock('react-native-mmkv', () => {
+  const values = new Map();
+  return {
+    createMMKV: () => ({
+      getString: key => values.get(key),
+      remove: key => values.delete(key),
+      set: (key, value) => values.set(key, value),
+    }),
+  };
+});
+jest.mock('react-native-keychain', () => ({
+  getGenericPassword: jest.fn().mockResolvedValue(false),
+  resetGenericPassword: jest.fn().mockResolvedValue(true),
+  setGenericPassword: jest.fn().mockResolvedValue(true),
+}));

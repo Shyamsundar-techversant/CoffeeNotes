@@ -41,4 +41,20 @@ export default StyleSheet.create({
     fontSize: theme.fontSize.md,
     marginBottom: theme.spacing.sm,
   },
+  logoutButton: {
+    alignSelf: 'stretch',
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
+    marginTop: theme.spacing.lg,
+    padding: theme.spacing.md,
+  },
+  logoutButtonText: {
+    color: theme.colors.onPrimary,
+    fontSize: theme.fontSize.md,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
 });

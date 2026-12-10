@@ -1,4 +1,4 @@
-import { addRecipe, getRecipe, getRecipes } from '../src/services/Api';
+import { addRecipe, getRecipe, getRecipes, loginUser } from '../src/services/Api';
 
 jest.mock('axios', () => {
   const get = jest.fn();
@@ -48,4 +48,15 @@ test('posts a new recipe name and cuisine', async () => {
     { name: 'Soup', cuisine: 'Italian' },
     { params: { delay: 3000 } },
   );
+});
+
+test('logs in with a username and password', async () => {
+  const response = { accessToken: 'access-token', username: 'emilys' };
+  mockPost.mockResolvedValue({ data: response });
+
+  await expect(loginUser('emilys', 'emilyspass')).resolves.toEqual(response);
+  expect(mockPost).toHaveBeenCalledWith('/auth/login', {
+    username: 'emilys',
+    password: 'emilyspass',
+  });
 });

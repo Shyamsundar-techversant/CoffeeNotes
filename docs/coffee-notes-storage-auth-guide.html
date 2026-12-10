@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoffeeNotes Storage and Authentication Guide</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f1e9;--surface:#fffaf3;--text:#2e241f;--muted:#6e5c52;--accent:#9a5b35;--border:#ddcdbd;--code:#2b211d}
+@media(prefers-color-scheme:dark){:root{--bg:#211a17;--surface:#2b211d;--text:#f8eee5;--muted:#cdb9aa;--accent:#e7a77b;--border:#554138;--code:#191311}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:980px;margin:0 auto;padding:48px 24px 80px}h1{font-size:2.4rem;line-height:1.15;margin:0 0 32px;color:var(--accent)}h2{margin:48px 0 14px;padding-bottom:6px;border-bottom:1px solid var(--border);font-size:1.7rem}h3{margin:30px 0 8px;color:var(--accent);font-size:1.2rem}p{margin:10px 0 16px}ul,ol{padding-left:28px;margin:10px 0 20px}li{margin:5px 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(154,91,53,.12);border-radius:4px;padding:2px 5px;font-size:.92em}pre{overflow:auto;background:var(--code);color:#f8eee5;padding:18px;border-radius:10px;margin:18px 0 24px;box-shadow:0 5px 18px rgba(46,36,31,.12)}pre code{background:transparent;padding:0;color:inherit;white-space:pre}table{width:100%;border-collapse:collapse;margin:18px 0 24px;background:var(--surface);border:1px solid var(--border)}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:rgba(154,91,53,.12);color:var(--accent)}tr:last-child td{border-bottom:0}strong{color:var(--accent)}@media(max-width:680px){main{padding:28px 16px 56px}h1{font-size:2rem}h2{font-size:1.4rem}table{display:block;overflow:auto;white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<h1>CoffeeNotes Storage and Authentication Guide</h1>
+<h2>1. Feature overview</h2>
+<p>CoffeeNotes now has two persistent behaviors:</p>
+<ul><li>Notes are saved locally with MMKV and remain available after leaving the Notes screen or closing the app.</li><li>Login uses DummyJSON. The returned access token is stored securely in the device Keychain.</li></ul>
+<p>When the app starts, it checks the Keychain before showing the main application. The user sees:</p>
+<ol><li>A loading spinner while the token is checked.</li><li>The Login screen when no token exists.</li><li>The existing Drawer, Tabs, Home, Notes, menus, and profile screens when a token exists.</li></ol>
+<p>Login and logout do not call <code>navigate()</code> or <code>reset()</code>. The navigation tree changes automatically when the token in <code>AuthContext</code> changes.</p>
+<h2>2. Main concepts</h2>
+<h3>MMKV</h3>
+<p>MMKV is fast, synchronous local storage. It is used for normal app data such as Notes.</p>
+<p>The Notes array is converted to text before saving:</p>
+<pre><code class="language-ts">storage.set(StaticVariables.KEY_NOTES, JSON.stringify(notes));</code></pre>
+<p>It is converted back to an array when the hook starts:</p>
+<pre><code class="language-ts">const parsedNotes: unknown = JSON.parse(savedNotes);</code></pre>
+<p>MMKV is not used for the access token because it is not encrypted by default.</p>
+<h3>Keychain</h3>
+<p>Keychain is encrypted operating-system storage for secrets. It is used for the DummyJSON access token.</p>
+<p><code>react-native-keychain</code> requires a username and password for <code>setGenericPassword</code>. CoffeeNotes uses the fixed service name as the username and the access token as the password:</p>
+<pre><code class="language-ts">await Keychain.setGenericPassword(StaticVariables.KEYCHAIN_SERVICE, token);</code></pre>
+<p>The password entered on Login is never saved. Only the returned access token is stored.</p>
+<h3>React Context</h3>
+<p><code>AuthContext</code> holds authentication state that is needed by both navigation and screens:</p>
+<pre><code class="language-ts">type AuthContextValue = {
+  token: string | null;
+  isLoading: boolean;
+  signIn: (token: string) =&gt; void;
+  signOut: () =&gt; Promise&lt;void&gt;;
+};</code></pre>
+<p>This avoids passing the token through every screen. Components call <code>useAuth()</code> to read the current authentication state or trigger sign out.</p>
+<h3>Authentication-based navigation</h3>
+<p><code>RootStack</code> renders different screens based on <code>token</code>:</p>
+<pre><code class="language-text">AuthProvider starts
+       |
+       v
+Read token from Keychain
+       |
+       +-- isLoading ----------------&gt; ActivityIndicator
+       |
+       +-- token is null ------------&gt; Login only
+       |
+       +-- token exists -------------&gt; Drawer + Tabs + app screens</code></pre>
+<p>The authenticated and unauthenticated navigators have different keys. When the token changes, the navigator is recreated, so the previous authenticated navigation history cannot be reached with the Android Back button after logout.</p>
+<h2>3. New and changed files</h2>
+<table><thead><tr><th>File</th><th>Responsibility</th></tr></thead><tbody><tr><td><code>package.json</code></td><td>Adds MMKV, Nitro Modules, and Keychain dependencies.</td></tr><tr><td><code>package-lock.json</code></td><td>npm lockfile entries for the new packages.</td></tr><tr><td><code>yarn.lock</code></td><td>Yarn lockfile entries for the new packages and <code>nitro-core</code>.</td></tr><tr><td><code>src/preference/StaticVariables.ts</code></td><td>Stores the Login route, Notes key, and Keychain service name.</td></tr><tr><td><code>src/handler/Storage/index.ts</code></td><td>Creates the single MMKV instance.</td></tr><tr><td><code>src/handler/Token/index.ts</code></td><td>Owns all Keychain access.</td></tr><tr><td><code>src/services/Api/index.ts</code></td><td>Owns Axios and the DummyJSON login request.</td></tr><tr><td><code>src/services/Api/types.ts</code></td><td>Defines <code>LoginResponse</code>.</td></tr><tr><td><code>src/services/Context/AuthContext.tsx</code></td><td>Loads the saved token and exposes auth actions.</td></tr><tr><td><code>src/services/Navigation/index.tsx</code></td><td>Wraps navigation with <code>AuthProvider</code>.</td></tr><tr><td><code>src/services/Navigation/RootStack.tsx</code></td><td>Chooses loading, Login, or the authenticated app.</td></tr><tr><td><code>src/services/Navigation/types.ts</code></td><td>Adds the Login route to <code>RootStackParamList</code>.</td></tr><tr><td><code>src/modules/Login/index.tsx</code></td><td>Login form, validation, request handling, and sign in.</td></tr><tr><td><code>src/modules/Login/style.ts</code></td><td>Login screen styles.</td></tr><tr><td><code>src/modules/Notes/hooks/useNotes.ts</code></td><td>Loads and saves Notes using MMKV.</td></tr><tr><td><code>src/modules/Profile/index.tsx</code></td><td>Displays the logout action.</td></tr><tr><td><code>src/modules/Profile/style.ts</code></td><td>Logout button styles.</td></tr><tr><td><code>jest.setup.js</code></td><td>Mocks native MMKV and Keychain modules for Jest.</td></tr><tr><td><code>__tests__/Api.test.ts</code></td><td>Covers the login API request.</td></tr><tr><td><code>__tests__/navigation.test.tsx</code></td><td>Covers the new Login route and storage key.</td></tr></tbody></table>
+<p>The imports are intentionally separated:</p>
+<pre><code class="language-text">Storage handler  -&gt; react-native-mmkv
+Token handler    -&gt; react-native-keychain
+API service      -&gt; axios</code></pre>
+<p>No other application file imports those libraries directly.</p>
+<h2>4. Constants</h2>
+<p><code>src/preference/StaticVariables.ts</code> contains the shared values:</p>
+<pre><code class="language-ts">const StaticVariables = {
+  KEYCHAIN_SERVICE: 'CoffeeNotes',
+  KEY_NOTES: 'notes',
+  // route names...
+  PAGE_LOGIN: 'Login',
+} as const;</code></pre>
+<p>Using constants prevents the same storage key or route name from being typed differently in multiple files.</p>
+<h2>5. MMKV storage workflow</h2>
+<h3>Storage instance</h3>
+<p><code>src/handler/Storage/index.ts</code> creates one MMKV instance:</p>
+<pre><code class="language-ts">import { createMMKV } from 'react-native-mmkv';
+
+const storage = createMMKV();
+
+export default storage;</code></pre>
+<p>Only this file knows which storage library is being used.</p>
+<h3>Loading Notes</h3>
+<p><code>useNotes</code> uses a lazy <code>useState</code> initializer. The initializer runs once when the hook starts:</p>
+<pre><code class="language-ts">const [notes, setNotes] = useState&lt;Note[]&gt;(() =&gt; {
+  const savedNotes = storage.getString(StaticVariables.KEY_NOTES);
+  if (!savedNotes) return [];
+
+  try {
+    const parsedNotes: unknown = JSON.parse(savedNotes);
+    return Array.isArray(parsedNotes) ? (parsedNotes as Note[]) : [];
+  } catch {
+    return [];
+  }
+});</code></pre>
+<p>If there is no saved value, the hook starts with an empty list. Invalid saved JSON also safely falls back to an empty list.</p>
+<h3>Saving Notes</h3>
+<p>Every change to the Notes array triggers this effect:</p>
+<pre><code class="language-ts">useEffect(() =&gt; {
+  storage.set(StaticVariables.KEY_NOTES, JSON.stringify(notes));
+}, [notes]);</code></pre>
+<p>The existing add, edit, delete, undo, and search behavior remains in the Notes hook. The Notes screen itself does not need to know about MMKV.</p>
+<h3>Notes workflow</h3>
+<pre><code class="language-text">User adds/edits/deletes a note
+          |
+          v
+setNotes updates React state
+          |
+          v
+useEffect runs because notes changed
+          |
+          v
+JSON.stringify(notes)
+          |
+          v
+MMKV stores the text under KEY_NOTES</code></pre>
+<p>When Notes opens again, the reverse process reads the text and parses it.</p>
+<h2>6. Keychain token workflow</h2>
+<h3>Token handler</h3>
+<p><code>src/handler/Token/index.ts</code> is the only application file that imports Keychain:</p>
+<pre><code class="language-ts">export const saveToken = async (token: string): Promise&lt;void&gt; =&gt; {
+  await Keychain.setGenericPassword(StaticVariables.KEYCHAIN_SERVICE, token);
+};
+
+export const getToken = async (): Promise&lt;string | null&gt; =&gt; {
+  const credentials = await Keychain.getGenericPassword();
+  return credentials ? credentials.password : null;
+};
+
+export const clearToken = async (): Promise&lt;void&gt; =&gt; {
+  await Keychain.resetGenericPassword();
+};</code></pre>
+<p><code>getGenericPassword()</code> returns <code>false</code> when no credential exists. The handler converts that result into <code>null</code>, which is easier for the rest of the app to use.</p>
+<h2>7. App startup workflow</h2>
+<p><code>Navigation</code> wraps the navigation container in <code>AuthProvider</code>:</p>
+<pre><code class="language-tsx">&lt;AuthProvider&gt;
+  &lt;NavigationContainer&gt;
+    &lt;RootStack /&gt;
+  &lt;/NavigationContainer&gt;
+&lt;/AuthProvider&gt;</code></pre>
+<p>When <code>AuthProvider</code> mounts, it reads Keychain once:</p>
+<pre><code class="language-ts">useEffect(() =&gt; {
+  let isMounted = true;
+
+  getToken()
+    .then(savedToken =&gt; {
+      if (!isMounted) return;
+      setToken(savedToken);
+      setIsLoading(false);
+    })
+    .catch(() =&gt; {
+      if (!isMounted) return;
+      setIsLoading(false);
+    });
+
+  return () =&gt; {
+    isMounted = false;
+  };
+}, []);</code></pre>
+<p>The loading state prevents a brief incorrect Login screen from appearing while Keychain is still being checked.</p>
+<h2>8. Login workflow</h2>
+<h3>User interaction</h3>
+<p>The Login screen contains:</p>
+<ul><li>Username input.</li><li>Password input with <code>secureTextEntry</code>.</li><li>Log in button.</li><li>Per-field required validation.</li><li>Loading spinner while the request is running.</li><li>Friendly request errors.</li></ul>
+<h3>Validation</h3>
+<p>Before the API request, the screen checks both fields:</p>
+<pre><code class="language-ts">const nextUsernameError = username.trim() === '' ? 'Username is required' : '';
+const nextPasswordError = password === '' ? 'Password is required' : '';
+
+if (nextUsernameError || nextPasswordError) return;</code></pre>
+<p>This prevents an empty form from sending a network request.</p>
+<h3>API request</h3>
+<p><code>src/services/Api/index.ts</code> sends the credentials to DummyJSON:</p>
+<pre><code class="language-ts">export const loginUser = async (
+  username: string,
+  password: string,
+): Promise&lt;LoginResponse&gt; =&gt; {
+  const response = await api.post&lt;LoginResponse&gt;('/auth/login', { username, password });
+  return response.data;
+};</code></pre>
+<p>The Axios instance already uses <code>https://dummyjson.com</code> as its base URL and has a 10-second timeout.</p>
+<h3>Success</h3>
+<p>After a successful response:</p>
+<pre><code class="language-ts">const response = await loginUser(username.trim(), password);
+await saveToken(response.accessToken);
+signIn(response.accessToken);</code></pre>
+<p>The token is saved before authentication state changes. Once <code>signIn</code> updates the context, <code>RootStack</code> renders the authenticated app and Home becomes the starting screen.</p>
+<h3>Errors</h3>
+<p>The API service exposes the Axios status without importing Axios into the Login screen:</p>
+<pre><code class="language-ts">getApiErrorStatus(error) === 400
+  ? 'Wrong username or password'
+  : 'Unable to log in. Check your internet connection and try again.'</code></pre>
+<p>The Login button is disabled and shows a spinner while the request is pending, preventing duplicate submissions.</p>
+<h2>9. Authenticated navigation workflow</h2>
+<p><code>RootStack</code> checks <code>token</code> after loading completes:</p>
+<pre><code class="language-tsx">&lt;Stack.Navigator
+  key={token ? 'authenticated' : 'unauthenticated'}
+  initialRouteName={token ? StaticVariables.PAGE_DRAWER : StaticVariables.PAGE_LOGIN}
+&gt;
+  {token &amp;&amp; &lt;Stack.Screen name={StaticVariables.PAGE_DRAWER} component={DrawerStack} /&gt;}
+  {!token &amp;&amp; &lt;Stack.Screen name={StaticVariables.PAGE_LOGIN} component={Login} /&gt;}
+&lt;/Stack.Navigator&gt;</code></pre>
+<p>The authenticated branch includes the existing Drawer, Coffee Menu, Notes, Drink Detail, Food Menu, and Recipe Detail screens. The unauthenticated branch includes only Login.</p>
+<p>The navigation key is important. When the token changes, React Navigation receives a new navigator tree instead of keeping the old authenticated stack in history.</p>
+<h2>10. Logout workflow</h2>
+<p>The Profile screen uses <code>useAuth()</code>:</p>
+<pre><code class="language-tsx">const { signOut } = useAuth();
+
+&lt;Pressable onPress={signOut}&gt;
+  &lt;Text&gt;Log out&lt;/Text&gt;
+&lt;/Pressable&gt;</code></pre>
+<p><code>signOut</code> performs both required operations:</p>
+<pre><code class="language-ts">signOut: async () =&gt; {
+  await clearToken();
+  setToken(null);
+}</code></pre>
+<p>The sequence is:</p>
+<pre><code class="language-text">Tap Log out
+      |
+      v
+resetGenericPassword()
+      |
+      v
+AuthContext sets token to null
+      |
+      v
+Authenticated navigator is removed
+      |
+      v
+Login screen appears</code></pre>
+<p>Because the authenticated navigator is removed, Android Back cannot return to Home or Profile after logout.</p>
+<h2>11. Why Login does not call navigate</h2>
+<p>Calling <code>navigate('Home')</code> after Login would leave authentication and navigation state responsible for the same transition. It could also leave old screens in the back stack.</p>
+<p>This implementation has one source of truth:</p>
+<pre><code class="language-text">Keychain token -&gt; AuthContext token -&gt; RootStack branch</code></pre>
+<p>Login only changes the token state. Logout only removes the token and changes the token state. Navigation follows that state.</p>
+<h2>12. Native dependency rebuild</h2>
+<p>MMKV, Nitro Modules, and Keychain contain native Android/iOS code. Installing them or changing their versions requires a native rebuild:</p>
+<pre><code class="language-bash">yarn install
+yarn android</code></pre>
+<p>Restarting Metro alone is not enough. The Android environment must also have:</p>
+<ul><li>A working Java installation with <code>JAVA_HOME</code> configured.</li><li>Android SDK tools, including <code>adb</code>.</li><li>An emulator running or a physical Android device connected.</li></ul>
+<h2>13. Testing and verification</h2>
+<p>The implementation includes native-module Jest mocks in <code>jest.setup.js</code>:</p>
+<ul><li>MMKV is represented by an in-memory <code>Map</code>.</li><li>Keychain methods are mocked as async functions.</li></ul>
+<p>This allows JavaScript tests to run without loading native Android modules.</p>
+<p>Useful checks:</p>
+<pre><code class="language-bash">npx tsc --noEmit
+npm run lint
+npm test -- --runInBand</code></pre>
+<p>The Android manual checks are:</p>
+<ol><li>Open the app with no Keychain token and confirm Login appears without Drawer or Tabs.</li><li>Submit empty fields and confirm field-level messages appear.</li><li>Submit invalid credentials and confirm <code>Wrong username or password</code> appears.</li><li>Disable the network and confirm a friendly error appears.</li><li>Log in with a valid DummyJSON user and confirm Home appears.</li><li>Close and reopen the app and confirm it opens directly on Home.</li><li>Add, edit, delete, and undo Notes.</li><li>Close and reopen the app and confirm Notes remain.</li><li>Log out and confirm Login appears.</li><li>Press Android Back after logout and confirm the authenticated app does not return.</li></ol>
+<h2>14. Current limitation and possible next step</h2>
+<p>DummyJSON access tokens expire. The current startup flow checks whether a token exists, not whether it is still valid.</p>
+<p>A future improvement could call <code>/auth/me</code> on startup or intercept a <code>401</code> response from the API. If the token is rejected, the app can clear Keychain and let <code>AuthContext</code> show Login again.</p>
+</main>
+</body>
+</html>
+

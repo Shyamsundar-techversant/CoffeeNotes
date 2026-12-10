@@ -1,4 +1,6 @@
 const StaticVariables = {
+  KEYCHAIN_SERVICE: 'CoffeeNotes',
+  KEY_NOTES: 'notes',
   PAGE_DRAWER: 'Drawer',
   PAGE_COFFEE_MENU: 'CoffeeMenu',
   PAGE_NOTES: 'Notes',
@@ -11,6 +13,7 @@ const StaticVariables = {
   PAGE_HOME: 'Home',
   PAGE_OFFERS: 'Offers',
   PAGE_PROFILE: 'Profile',
+  PAGE_LOGIN: 'Login',
 } as const;
 
 export default StaticVariables;
