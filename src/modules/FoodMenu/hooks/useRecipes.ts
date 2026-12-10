@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   addRecipe,
   getApiErrorStatus,
@@ -8,36 +8,86 @@ import type { RecipeSummary } from '../../../services/Api/types';
 
 type UseRecipesResult = {
   recipes: RecipeSummary[];
+  total: number;
   loading: boolean;
+  refreshing: boolean;
+  loadingMore: boolean;
   error: string;
+  loadMoreError: string;
   reload: () => void;
+  refresh: () => void;
+  loadMore: () => Promise<void>;
   addDish: (name: string, cuisine: string) => Promise<boolean>;
 };
 
 export default function useRecipes(): UseRecipesResult {
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
+  const [loadMoreError, setLoadMoreError] = useState('');
+  const [nextSkip, setNextSkip] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
+  const loadingMoreRef = useRef(false);
 
-  useEffect(() => {
-    const loadRecipes = async () => {
+  const loadFirstPage = useCallback(async (isRefreshing: boolean) => {
+    if (isRefreshing) {
+      setRefreshing(true);
+    } else {
       setLoading(true);
-      setError('');
+    }
+    setError('');
+    setLoadMoreError('');
 
-      try {
-        const response = await getRecipes();
-        setRecipes(response.recipes);
-      } catch (requestError) {
-        console.log(requestError);
-        setError('We could not load the dishes. Please try again.');
-      } finally {
+    try {
+      const response = await getRecipes(0);
+      setRecipes(response.recipes);
+      setTotal(response.total);
+      setNextSkip(response.skip + response.recipes.length);
+    } catch (requestError) {
+      console.log(requestError);
+      setError('We could not load the dishes. Please try again.');
+    } finally {
+      if (isRefreshing) {
+        setRefreshing(false);
+      } else {
         setLoading(false);
       }
-    };
+    }
+  }, []);
 
-    loadRecipes();
-  }, [reloadKey]);
+  useEffect(() => {
+    loadFirstPage(false);
+  }, [loadFirstPage, reloadKey]);
+
+  const loadMore = async () => {
+    if (loading || refreshing || loadingMoreRef.current || nextSkip >= total) return;
+
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    setLoadMoreError('');
+
+    try {
+      const response = await getRecipes(nextSkip);
+      setRecipes(previousRecipes => [...previousRecipes, ...response.recipes]);
+      setTotal(response.total);
+      setNextSkip(response.skip + response.recipes.length);
+    } catch (requestError) {
+      console.log(requestError);
+      setLoadMoreError("Couldn't load more");
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+    }
+  };
+
+  const refresh = () => {
+    if (loading || refreshing || loadingMoreRef.current) return;
+
+    loadFirstPage(true);
+  };
 
   const reload = () => setReloadKey(previousKey => previousKey + 1);
 
@@ -61,5 +111,17 @@ export default function useRecipes(): UseRecipesResult {
     }
   };
 
-  return { recipes, loading, error, reload, addDish };
+  return {
+    recipes,
+    total,
+    loading,
+    refreshing,
+    loadingMore,
+    error,
+    loadMoreError,
+    reload,
+    refresh,
+    loadMore,
+    addDish,
+  };
 }

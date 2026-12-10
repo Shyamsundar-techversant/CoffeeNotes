@@ -7,9 +7,9 @@ const api = axios.create({
   timeout: 10000,
 });
 
-export const getRecipes = async (): Promise<RecipesResponse> => {
+export const getRecipes = async (skip: number): Promise<RecipesResponse> => {
   const response = await api.get<RecipesResponse>('/recipes', {
-    params: { delay: 3000, limit: 10, select: 'name,image,cuisine,rating' },
+    params: { delay: 3000, limit: 10, skip, select: 'name,image,cuisine,rating' },
   });
   return response.data;
 };

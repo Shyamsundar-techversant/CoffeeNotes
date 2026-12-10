@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import NoteForm from './components/NoteForm';
 import NoteItem from './components/NoteItem';
@@ -71,7 +72,7 @@ export default function Notes() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <FlatList
+      <FlashList
         data={notes}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}

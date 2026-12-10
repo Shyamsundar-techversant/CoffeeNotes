@@ -8,8 +8,4 @@ export default StyleSheet.create({
     marginLeft: theme.spacing.sm,
     padding: theme.spacing.sm,
   },
-  icon: {
-    color: theme.colors.text,
-    fontSize: theme.fontSize.lg,
-  },
 });

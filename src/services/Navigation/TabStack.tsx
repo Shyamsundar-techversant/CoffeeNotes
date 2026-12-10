@@ -1,7 +1,7 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Image } from 'react-native';
-import type { ImageSourcePropType } from 'react-native';
+import { Ionicons } from '@react-native-vector-icons/ionicons/static';
+import type { IoniconsIconName } from '@react-native-vector-icons/ionicons/static';
 import StaticVariables from '../../preference/StaticVariables';
 import HeaderTitle from '../../components/Navigation/HeaderTitle';
 import Home from '../../modules/Home';
@@ -14,7 +14,6 @@ import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-const homeIcon = require('../../../assets/home.png');
 const offersIcon = require('../../../assets/offers.png');
 const profileIcon = require('../../../assets/profile.png');
 const coffeeIcon = require('../../../assets/coffee.png');
@@ -25,18 +24,16 @@ const renderHomeHeader = () => (
   <HeaderTitle image={coffeeIcon} iconSize={24} title="Coffee Corner" />
 );
 const renderMenuButton = () => <MenuButton />;
-const renderTabIcon = (source: ImageSourcePropType) => ({
+const renderTabIcon = (filledName: IoniconsIconName, outlineName: IoniconsIconName) => ({
   color,
   size,
+  focused,
 }: {
   color: string;
   size: number;
+  focused: boolean;
 }) => (
-  <Image
-    resizeMode="contain"
-    source={source}
-    style={{ height: size + 6, tintColor: color, width: size + 6 }}
-  />
+  <Ionicons name={focused ? filledName : outlineName} color={color} size={size} />
 );
 
 export default function TabStack() {
@@ -60,7 +57,7 @@ export default function TabStack() {
         options={{
           headerTitle: renderHomeHeader,
           tabBarLabel: 'Home',
-          tabBarIcon: renderTabIcon(homeIcon),
+          tabBarIcon: renderTabIcon('home', 'home-outline'),
         }}
       />
       <Tab.Screen
@@ -69,7 +66,7 @@ export default function TabStack() {
         options={{
           headerTitle: renderOffersHeader,
           tabBarLabel: 'Offers',
-          tabBarIcon: renderTabIcon(offersIcon),
+          tabBarIcon: renderTabIcon('pricetag', 'pricetag-outline'),
           tabBarBadge: offers.length,
         }}
       />
@@ -79,7 +76,7 @@ export default function TabStack() {
         options={{
           headerTitle: renderProfileHeader,
           tabBarLabel: 'Profile',
-          tabBarIcon: renderTabIcon(profileIcon),
+          tabBarIcon: renderTabIcon('person', 'person-outline'),
         }}
       />
     </Tab.Navigator>

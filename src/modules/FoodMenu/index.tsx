@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,7 +16,18 @@ export default function FoodMenu() {
   const [name, setName] = useState('');
   const [cuisine, setCuisine] = useState('');
   const [formError, setFormError] = useState('');
-  const { recipes, loading, error, reload, addDish } = useRecipes();
+  const {
+    recipes,
+    loading,
+    refreshing,
+    loadingMore,
+    error,
+    loadMoreError,
+    reload,
+    refresh,
+    loadMore,
+    addDish,
+  } = useRecipes();
 
   const handleSubmit = async () => {
     if (name.trim() === '') {
@@ -33,10 +45,14 @@ export default function FoodMenu() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <FlatList
+      <FlashList
         data={recipes}
         keyExtractor={recipe => recipe.id.toString()}
         contentContainerStyle={styles.list}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        refreshing={refreshing}
+        onRefresh={refresh}
         ListHeaderComponent={
           <>
             <Text style={styles.title}>Food menu</Text>
@@ -83,6 +99,21 @@ export default function FoodMenu() {
           ) : (
             <Text style={styles.stateText}>No dishes yet</Text>
           )
+        }
+        ListFooterComponent={
+          loadingMore ? (
+            <ActivityIndicator color={styles.loading.color} testID="foodMenuLoadingMore" />
+          ) : loadMoreError !== '' ? (
+            <View style={styles.stateContainer}>
+              <Text style={styles.stateText}>{loadMoreError}</Text>
+              <Pressable
+                onPress={loadMore}
+                style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+              >
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </Pressable>
+            </View>
+          ) : null
         }
       />
     </SafeAreaView>

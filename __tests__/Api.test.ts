@@ -20,13 +20,23 @@ beforeEach(() => {
   mockPost.mockReset();
 });
 
-test('gets the first ten recipe summaries', async () => {
+test('gets the first ten recipe summaries from the requested offset', async () => {
   const response = { recipes: [], total: 0, skip: 0, limit: 10 };
   mockGet.mockResolvedValue({ data: response });
 
-  await expect(getRecipes()).resolves.toEqual(response);
+  await expect(getRecipes(0)).resolves.toEqual(response);
   expect(mockGet).toHaveBeenCalledWith('/recipes', {
-    params: { delay: 3000, limit: 10, select: 'name,image,cuisine,rating' },
+    params: { delay: 3000, limit: 10, skip: 0, select: 'name,image,cuisine,rating' },
+  });
+});
+
+test('gets the next ten recipe summaries from a later offset', async () => {
+  const response = { recipes: [], total: 50, skip: 20, limit: 10 };
+  mockGet.mockResolvedValue({ data: response });
+
+  await expect(getRecipes(20)).resolves.toEqual(response);
+  expect(mockGet).toHaveBeenCalledWith('/recipes', {
+    params: { delay: 3000, limit: 10, skip: 20, select: 'name,image,cuisine,rating' },
   });
 });
 

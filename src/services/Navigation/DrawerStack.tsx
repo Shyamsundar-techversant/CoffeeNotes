@@ -1,7 +1,7 @@
 import React from 'react';
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import { Image } from 'react-native';
-import type { ImageSourcePropType } from 'react-native';
+import { Ionicons } from '@react-native-vector-icons/ionicons/static';
+import type { IoniconsIconName } from '@react-native-vector-icons/ionicons/static';
 import StaticVariables from '../../preference/StaticVariables';
 import About from '../../modules/About';
 import Contact from '../../modules/Contact';
@@ -15,22 +15,17 @@ import type { DrawerParamList } from './types';
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
-const homeIcon = require('../../../assets/home.png');
 const aboutIcon = require('../../../assets/about.png');
 const contactIcon = require('../../../assets/contact.png');
 
-const renderDrawerIcon = (source: ImageSourcePropType) => ({
+const renderDrawerIcon = (name: IoniconsIconName) => ({
   color,
   size,
 }: {
   color: string;
   size: number;
 }) => (
-  <Image
-    resizeMode="contain"
-    source={source}
-    style={{ height: size + 6, tintColor: color, width: size + 6 }}
-  />
+  <Ionicons name={name} color={color} size={size} />
 );
 const renderAboutHeader = () => (
   <HeaderTitle image={aboutIcon} iconSize={24} title="About Us" />
@@ -65,7 +60,7 @@ export default function DrawerStack() {
         options={{
           headerShown: false,
           drawerLabel: 'Home',
-          drawerIcon: renderDrawerIcon(homeIcon),
+          drawerIcon: renderDrawerIcon('home'),
         }}
       />
       <Drawer.Screen
@@ -74,7 +69,7 @@ export default function DrawerStack() {
         options={{
           headerTitle: renderAboutHeader,
           drawerLabel: 'About Us',
-          drawerIcon: renderDrawerIcon(aboutIcon),
+          drawerIcon: renderDrawerIcon('information-circle'),
         }}
       />
       <Drawer.Screen
@@ -83,7 +78,7 @@ export default function DrawerStack() {
         options={{
           headerTitle: renderContactHeader,
           drawerLabel: 'Contact Us',
-          drawerIcon: renderDrawerIcon(contactIcon),
+          drawerIcon: renderDrawerIcon('mail'),
         }}
       />
     </Drawer.Navigator>

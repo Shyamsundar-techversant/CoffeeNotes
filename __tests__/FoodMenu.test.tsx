@@ -65,7 +65,84 @@ test('loads recipes and prepends an added dish without reloading', async () => {
 
   expect(mockAddRecipe).toHaveBeenCalledWith('Soup', 'Italian');
   expect(mockGetRecipes).toHaveBeenCalledTimes(1);
+  expect(mockGetRecipes).toHaveBeenCalledWith(0);
   expect(current.recipes[0]).toEqual({ id: 51, name: 'Soup', cuisine: 'Italian' });
+});
+
+test('loads each next page once and stops after every server recipe is loaded', async () => {
+  const nextRecipe = { ...recipe, id: 2, name: 'Pasta' };
+  mockGetRecipes
+    .mockResolvedValueOnce({ recipes: [recipe], total: 2, skip: 0, limit: 10 })
+    .mockResolvedValueOnce({ recipes: [nextRecipe], total: 2, skip: 1, limit: 10 });
+
+  ReactTestRenderer.act(() => {
+    ReactTestRenderer.create(<RecipesHarness />);
+  });
+  await ReactTestRenderer.act(async () => undefined);
+
+  let firstLoad: Promise<void>;
+  let secondLoad: Promise<void>;
+  await ReactTestRenderer.act(async () => {
+    firstLoad = current.loadMore();
+    secondLoad = current.loadMore();
+    await Promise.all([firstLoad, secondLoad]);
+  });
+
+  expect(mockGetRecipes).toHaveBeenCalledWith(1);
+  expect(mockGetRecipes.mock.calls.filter(([skip]) => skip === 1)).toHaveLength(1);
+
+  await ReactTestRenderer.act(async () => {
+    await current.loadMore();
+  });
+
+  expect(current.recipes).toEqual([recipe, nextRecipe]);
+  expect(mockGetRecipes).toHaveBeenCalledTimes(2);
+});
+
+test('refreshes the first page and replaces the current recipes', async () => {
+  const refreshedRecipe = { ...recipe, name: 'Fresh pizza' };
+  mockGetRecipes
+    .mockResolvedValueOnce({ recipes: [recipe], total: 1, skip: 0, limit: 10 })
+    .mockResolvedValueOnce({ recipes: [refreshedRecipe], total: 1, skip: 0, limit: 10 });
+
+  ReactTestRenderer.act(() => {
+    ReactTestRenderer.create(<RecipesHarness />);
+  });
+  await ReactTestRenderer.act(async () => undefined);
+
+  await ReactTestRenderer.act(async () => {
+    await current.refresh();
+  });
+
+  expect(mockGetRecipes).toHaveBeenLastCalledWith(0);
+  expect(current.recipes).toEqual([refreshedRecipe]);
+  expect(current.refreshing).toBe(false);
+});
+
+test('keeps the list and exposes retry when loading more fails', async () => {
+  mockGetRecipes
+    .mockResolvedValueOnce({ recipes: [recipe], total: 2, skip: 0, limit: 10 })
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce({ recipes: [{ ...recipe, id: 2 }], total: 2, skip: 1, limit: 10 });
+
+  ReactTestRenderer.act(() => {
+    ReactTestRenderer.create(<RecipesHarness />);
+  });
+  await ReactTestRenderer.act(async () => undefined);
+
+  await ReactTestRenderer.act(async () => {
+    await current.loadMore();
+  });
+
+  expect(current.recipes).toEqual([recipe]);
+  expect(current.loadMoreError).toBe("Couldn't load more");
+
+  await ReactTestRenderer.act(async () => {
+    await current.loadMore();
+  });
+
+  expect(current.loadMoreError).toBe('');
+  expect(current.recipes).toHaveLength(2);
 });
 
 test('exposes a friendly load error and reloads successfully', async () => {

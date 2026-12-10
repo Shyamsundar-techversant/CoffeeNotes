@@ -1,7 +1,9 @@
 import React from 'react';
-import { Pressable, Text } from 'react-native';
+import { Ionicons } from '@react-native-vector-icons/ionicons/static';
+import { Pressable } from 'react-native';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import styles from './style';
+import Colors from '../../../theme/Colors';
 
 export default function MenuButton() {
   const navigation = useNavigation();
@@ -13,7 +15,7 @@ export default function MenuButton() {
       onPress={() => navigation.dispatch(DrawerActions.toggleDrawer())}
       style={styles.button}
     >
-      <Text style={styles.icon}>☰</Text>
+      <Ionicons name="menu" color={Colors.text} size={24} />
     </Pressable>
   );
 }
