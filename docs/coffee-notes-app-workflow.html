@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoffeeNotes — App Working, Code Workflow &amp; Dataflow</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5efe7;--surface:#fffaf4;--surface-2:#efe4d7;--text:#2d211b;--muted:#705f54;--accent:#9a5b35;--accent-2:#d58a53;--border:#dbc8b7;--code:#241a16;--code-text:#f9eee5;--good:#2f7d58;--warn:#a56b16;--shadow:0 14px 40px rgba(67,43,27,.1)}
+@media(prefers-color-scheme:dark){:root{--bg:#211916;--surface:#2b211d;--surface-2:#392a23;--text:#f8eee5;--muted:#cbb9ab;--accent:#e8a778;--accent-2:#f2bf94;--border:#594338;--code:#17100e;--code-text:#faeee6;--good:#8ad2a9;--warn:#e7b36b;--shadow:0 14px 40px rgba(0,0,0,.22)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1180px;margin:0 auto;padding:32px 22px 72px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.hero{background:linear-gradient(135deg,var(--surface),var(--surface-2));border:1px solid var(--border);border-radius:22px;padding:36px;box-shadow:var(--shadow);margin-bottom:26px}.eyebrow{color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.hero h1{font-size:clamp(2.2rem,5vw,4.5rem);line-height:1.02;margin:10px 0 16px;max-width:850px}.hero p{max-width:790px;color:var(--muted);font-size:1.06rem}.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}.pill{border:1px solid var(--border);border-radius:999px;padding:5px 11px;background:var(--surface);color:var(--muted);font-size:.82rem}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:26px}.toc{position:sticky;top:16px;align-self:start;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}.toc strong{display:block;color:var(--accent);margin-bottom:10px}.toc a{display:block;padding:4px 0;color:var(--muted);font-size:.9rem}.content{min-width:0}section{scroll-margin-top:20px;margin-bottom:42px}h2{font-size:1.8rem;line-height:1.15;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}h3{color:var(--accent);font-size:1.18rem;margin:28px 0 8px}h4{font-size:1rem;margin:20px 0 7px}p{margin:8px 0 15px}ul,ol{padding-left:25px}li{margin:4px 0}.note,.warning,.success{border-left:4px solid var(--accent);background:var(--surface);border-radius:9px;padding:12px 15px;margin:15px 0}.warning{border-left-color:var(--warn)}.success{border-left-color:var(--good)}code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:color-mix(in srgb,var(--accent) 13%,transparent);border-radius:4px;padding:2px 5px;font-size:.9em}pre{overflow:auto;background:var(--code);color:var(--code-text);padding:17px;border-radius:11px;margin:12px 0 18px;box-shadow:0 5px 18px rgba(0,0,0,.12);font-size:.83rem;line-height:1.55}pre code{background:transparent;padding:0;color:inherit;white-space:pre}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:16px}.card h3{margin-top:0}.flow{display:flex;align-items:stretch;gap:9px;overflow:auto;padding:7px 2px 14px}.step{min-width:155px;flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}.step b{display:block;color:var(--accent);font-size:.82rem;margin-bottom:4px}.arrow{align-self:center;color:var(--accent-2);font-size:1.5rem;font-weight:800}.tree{background:var(--code);color:var(--code-text);border-radius:11px;padding:18px;overflow:auto;line-height:1.55}.tree .new{color:#f6c28f}.tree .muted{color:#bda99c}.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:11px;margin:15px 0}table{width:100%;border-collapse:collapse;background:var(--surface);min-width:650px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:var(--surface-2);color:var(--accent);font-size:.84rem}tr:last-child td{border-bottom:0}.tag{display:inline-block;border-radius:5px;padding:2px 6px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}details{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:10px 0;overflow:hidden}summary{cursor:pointer;padding:12px 14px;color:var(--accent);font-weight:750}details pre{margin:0;border-radius:0;border-top:1px solid var(--border)}.small{color:var(--muted);font-size:.9rem}.badge-new{color:var(--good);font-weight:750}.badge-change{color:var(--warn);font-weight:750}.footer{border-top:1px solid var(--border);padding-top:20px;color:var(--muted);font-size:.9rem}@media(max-width:860px){.layout{grid-template-columns:1fr}.toc{position:static}.grid{grid-template-columns:1fr}.hero{padding:25px}}@media print{body{background:#fff;color:#111}.hero,.card,.toc,details,.step{box-shadow:none;background:#fff}.toc{display:none}.layout{display:block}a{color:#111;text-decoration:none}pre{white-space:pre-wrap;overflow:visible}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="eyebrow">CoffeeNotes • offline code walkthrough</div>
+<h1>How the app works from login to notes, menus, and logout</h1>
+<p>This is a source-based walkthrough of the current React Native application. It explains the folder structure, startup sequence, username/password login, token persistence, authenticated navigation, local Notes storage, API-backed Food Menu, and the code added or changed in the current working tree.</p>
+<div class="meta"><span class="pill">React Native 0.88.1</span><span class="pill">TypeScript</span><span class="pill">React Navigation 7</span><span class="pill">Axios + DummyJSON</span><span class="pill">Branch: storage_mkmv_keychain</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc"><strong>On this page</strong><a href="#code-start">0. Code entry point</a><a href="#overview">1. Architecture</a><a href="#tree">2. Folder structure</a><a href="#boot">3. App startup</a><a href="#login">4. Login workflow</a><a href="#auth-code">5. Auth code</a><a href="#navigation">6. Navigation tree</a><a href="#features">7. Feature dataflows</a><a href="#concepts">8. Concepts</a><a href="#new-code">9. New/changed code</a><a href="#testing">10. Testing</a><a href="#limits">11. Current limits</a></nav>
+
+<div class="content">
+<section id="code-start">
+<h2>0. Where the app starts: exact code workflow</h2>
+<p>The app starts in the native Android/iOS shell, then enters JavaScript through <code>index.js</code>. From there, each file passes control to the next layer.</p>
+<div class="flow"><div class="step"><b>Native shell</b>Android/iOS launches the React Native runtime for <code>CoffeeNotes</code>.</div><div class="arrow">→</div><div class="step"><b><code>index.js</code></b>Registers the root <code>App</code> component.</div><div class="arrow">→</div><div class="step"><b><code>App.tsx</code></b>Adds safe-area/status-bar support and renders <code>Navigation</code>.</div><div class="arrow">→</div><div class="step"><b><code>Navigation</code></b>Adds auth context and the navigation container.</div><div class="arrow">→</div><div class="step"><b><code>RootStack</code></b>Chooses spinner, Login, or the authenticated app.</div></div>
+<h3>Step 1 — JavaScript entry point</h3>
+<p><code>index.js</code> connects the native application name to the React component tree.</p>
+<pre><code>import { AppRegistry } from 'react-native';
+import App from './App';
+import { name as appName } from './app.json';
+
+AppRegistry.registerComponent(appName, () =&gt; App);</code></pre>
+<p><strong>Explanation:</strong> <code>AppRegistry</code> is React Native's registration system. The native project looks for the component registered as <code>CoffeeNotes</code>, and React Native renders the imported <code>App</code> component.</p>
+<h3>Step 2 — Application root</h3>
+<p><code>App.tsx</code> is intentionally small. It provides global screen-inset handling and then hands control to the navigation layer.</p>
+<pre><code>function App() {
+  return (
+    &lt;SafeAreaProvider&gt;
+      &lt;StatusBar barStyle="light-content" /&gt;
+      &lt;Navigation /&gt;
+    &lt;/SafeAreaProvider&gt;
+  );
+}</code></pre>
+<p><strong>Explanation:</strong> <code>SafeAreaProvider</code> lets screens avoid notches and system bars. <code>StatusBar</code> controls system-bar appearance. <code>Navigation</code> contains the actual application workflow.</p>
+<h3>Step 3 — Providers and navigation state</h3>
+<pre><code>export default function Navigation() {
+  return (
+    &lt;AuthProvider&gt;
+      &lt;NavigationContainer&gt;
+        &lt;RootStack /&gt;
+      &lt;/NavigationContainer&gt;
+    &lt;/AuthProvider&gt;
+  );
+}</code></pre>
+<p><strong>Explanation:</strong> <code>AuthProvider</code> makes login state available to every screen. <code>NavigationContainer</code> owns navigation state. <code>RootStack</code> is the first navigator that decides which route tree exists.</p>
+<h3>Step 4 — Startup token check</h3>
+<pre><code>useEffect(() =&gt; {
+  getToken()
+    .then(savedToken =&gt; {
+      setToken(savedToken);
+      setIsLoading(false);
+    })
+    .catch(() =&gt; {
+      setIsLoading(false);
+    });
+}, []);</code></pre>
+<p><strong>Explanation:</strong> On startup, <code>AuthProvider</code> reads the saved token from Keychain. While this asynchronous read is running, <code>isLoading</code> prevents Login from flashing briefly on screen.</p>
+<h3>Step 5 — Root route decision</h3>
+<pre><code>const { token, isLoading } = useAuth();
+
+if (isLoading) {
+  return &lt;ActivityIndicator /&gt;;
+}
+
+return (
+  &lt;Stack.Navigator
+    key={token ? 'authenticated' : 'unauthenticated'}
+    initialRouteName={token ? 'Drawer' : 'Login'}
+  &gt;
+    {token &amp;&amp; &lt;Stack.Screen name="Drawer" component={DrawerStack} /&gt;}
+    {!token &amp;&amp; &lt;Stack.Screen name="Login" component={Login} /&gt;}
+  &lt;/Stack.Navigator&gt;
+);</code></pre>
+<p><strong>Explanation:</strong> The presence of <code>token</code> determines whether protected screens are registered. The navigator <code>key</code> changes when auth state changes, forcing React Navigation to replace the old route tree.</p>
+<h3>Step 6 — Login changes state, not routes</h3>
+<pre><code>const response = await loginUser(username.trim(), password);
+await saveToken(response.accessToken);
+signIn(response.accessToken);</code></pre>
+<p><strong>Explanation:</strong> Login calls the API, saves the returned access token securely, then updates <code>AuthContext</code>. That state change causes <code>RootStack</code> to render <code>DrawerStack</code>; Login does not manually call <code>navigate()</code>.</p>
+<h3>Complete startup-to-login sequence</h3>
+<pre><code>Native Android/iOS launch
+  → index.js registers App
+  → App.tsx renders Navigation
+  → AuthProvider reads Keychain
+  → loading? show spinner
+  → no token? show Login
+  → user submits credentials
+  → loginUser() calls POST /auth/login
+  → saveToken(accessToken)
+  → signIn(accessToken)
+  → RootStack switches to DrawerStack
+  → MainTabs opens Home</code></pre>
+</section>
+
+<section id="overview">
+<h2>1. Architecture at a glance</h2>
+<p>The app is a layered React Native client. The native Android/iOS shell starts JavaScript, <code>App.tsx</code> installs safe-area and status-bar support, and the Navigation service decides whether the user sees Login or the authenticated application.</p>
+<div class="flow"><div class="step"><b>Native shell</b>Android/iOS starts the React Native runtime.</div><div class="arrow">→</div><div class="step"><b>index.js</b>Registers <code>App</code> as <code>CoffeeNotes</code>.</div><div class="arrow">→</div><div class="step"><b>App.tsx</b>Renders <code>SafeAreaProvider</code>, <code>StatusBar</code>, and <code>Navigation</code>.</div><div class="arrow">→</div><div class="step"><b>Navigation</b>Provides auth context and React Navigation.</div><div class="arrow">→</div><div class="step"><b>RootStack</b>Shows loading, Login, or the protected app.</div></div>
+<div class="grid"><div class="card"><h3>UI layer</h3><p>Screen modules under <code>src/modules</code> render screens and own screen-level state. Components under <code>src/components</code> are reusable navigation/UI pieces.</p></div><div class="card"><h3>Service layer</h3><p><code>src/services/Api</code> owns Axios requests; <code>src/services/Navigation</code> owns route trees and types; <code>AuthContext</code> owns authentication state.</p></div><div class="card"><h3>Persistence layer</h3><p><code>src/handler/Token</code> wraps secure Keychain storage for the access token. <code>src/handler/Storage</code> wraps MMKV for ordinary local data such as Notes.</p></div><div class="card"><h3>Data layer</h3><p><code>src/models/data</code> contains local drinks/offers. Food Menu and Recipe Detail use the DummyJSON API through the shared API service.</p></div></div>
+</section>
+
+<section id="tree">
+<h2>2. Folder structure</h2>
+<p>The tree below highlights the parts involved in startup, login, navigation, dataflow, and the current additions. <span class="badge-new">● green</span> marks newly added files; <span class="badge-change">● amber</span> marks files changed for the feature.</p>
+<div class="tree">CoffeeNotes/
+├── App.tsx                         <span class="muted"># React root</span>
+├── index.js                        <span class="muted"># Native-to-JS entry point</span>
+├── app.json                        <span class="muted"># App name: CoffeeNotes</span>
+├── package.json                    <span class="muted"># Scripts and dependencies</span>
+├── android/                        <span class="muted"># Android native project</span>
+├── ios/                            <span class="muted"># iOS native project</span>
+├── assets/                         <span class="muted"># Navigation icons</span>
+├── __tests__/
+│   ├── Api.test.ts                 <span class="badge-change">● login API test</span>
+│   └── navigation.test.tsx         <span class="badge-change">● login/storage assertions</span>
+├── docs/
+│   ├── coffee-notes-app-workflow.html <span class="badge-new">● this artifact</span>
+│   └── ...                         <span class="muted"># Existing workflow docs</span>
+└── src/
+    ├── components/Navigation/
+    │   ├── CustomDrawer/            <span class="muted"># Drawer content</span>
+    │   ├── HeaderTitle/             <span class="muted"># Header title/icon</span>
+    │   └── MenuButton/              <span class="muted"># Opens drawer</span>
+    ├── handler/
+    │   ├── Storage/index.ts         <span class="badge-new">● MMKV instance</span>
+    │   └── Token/index.ts           <span class="badge-new">● Keychain token API</span>
+    ├── models/data/
+    │   ├── drinks.ts                <span class="muted"># Local coffee data</span>
+    │   └── offers.ts                <span class="muted"># Local offers/badge data</span>
+    ├── modules/
+    │   ├── Login/                   <span class="badge-new">● username/password UI</span>
+    │   ├── Home/                    <span class="muted"># App landing screen</span>
+    │   ├── Notes/                   <span class="badge-change">● MMKV persistence</span>
+    │   ├── CoffeeMenu/              <span class="muted"># Local drink list</span>
+    │   ├── DrinkDetail/             <span class="muted"># Selected drink</span>
+    │   ├── FoodMenu/                <span class="muted"># API recipe list/add</span>
+    │   ├── RecipeDetail/             <span class="muted"># API recipe detail</span>
+    │   ├── Offers/                   <span class="muted"># Offer list</span>
+    │   ├── Profile/                 <span class="badge-change">● logout action</span>
+    │   ├── About/                   <span class="muted"># Drawer page</span>
+    │   └── Contact/                 <span class="muted"># Drawer page</span>
+    ├── preference/
+    │   ├── ConfigSettings.ts         <span class="muted"># DummyJSON base URL</span>
+    │   └── StaticVariables.ts        <span class="badge-change">● keys and Login route</span>
+    ├── services/
+    │   ├── Api/                     <span class="badge-change">● login request/types</span>
+    │   ├── Context/AuthContext.tsx  <span class="badge-new">● auth state</span>
+    │   └── Navigation/              <span class="badge-change">● auth-gated stack</span>
+    └── theme/                       <span class="muted"># Shared colors and theme</span></div>
+</section>
+
+<section id="boot">
+<h2>3. App startup and authentication gate</h2>
+<p>Startup has three deliberate states. The app does not immediately show Login while the secure store is being read, which prevents a false flash of the unauthenticated screen.</p>
+<div class="flow"><div class="step"><b>1 · AuthProvider mounts</b><code>token = null</code>, <code>isLoading = true</code>.</div><div class="arrow">→</div><div class="step"><b>2 · Keychain read</b><code>getToken()</code> returns a saved access token or <code>null</code>.</div><div class="arrow">→</div><div class="step"><b>3 · RootStack branches</b>Spinner while loading; Login when no token; Drawer app when a token exists.</div></div>
+<pre><code>Native launch
+  → index.js registers App
+  → App.tsx renders Navigation
+  → AuthProvider calls getToken()
+  → isLoading ? ActivityIndicator
+              : token ? authenticated RootStack
+                     : Login RootStack</code></pre>
+<div class="note"><strong>Single source of truth:</strong> Keychain is persistence, <code>AuthContext.token</code> is runtime auth state, and <code>RootStack</code> derives the visible navigation tree from that state.</div>
+</section>
+
+<section id="login">
+<h2>4. Username/password login workflow</h2>
+<h3>Happy path</h3>
+<div class="flow"><div class="step"><b>1 · User enters credentials</b>Controlled <code>TextInput</code> values update local state.</div><div class="arrow">→</div><div class="step"><b>2 · Validate</b>Username is trimmed; both fields must be non-empty.</div><div class="arrow">→</div><div class="step"><b>3 · POST request</b><code>loginUser(username, password)</code> calls <code>POST /auth/login</code>.</div><div class="arrow">→</div><div class="step"><b>4 · Save access token</b><code>saveToken(response.accessToken)</code> writes to Keychain.</div><div class="arrow">→</div><div class="step"><b>5 · Sign in</b><code>signIn(token)</code> updates context; RootStack rebuilds into the app.</div></div>
+<pre><code>Login screen
+  ├─ empty username/password → field errors; no request
+  ├─ request pending          → button disabled + spinner
+  ├─ HTTP 400                 → “Wrong username or password”
+  ├─ other/network error      → friendly connectivity message
+  └─ success                  → Keychain → AuthContext → Drawer/Tabs/Home</code></pre>
+<div class="grid"><div class="card"><h3>Validation</h3><p>Username uses <code>trim()</code> for the required check and request. Password is checked for an empty string and is never persisted.</p></div><div class="card"><h3>Request safety</h3><p><code>isSubmitting</code> disables editing and the button while the request is pending, preventing duplicate submissions.</p></div><div class="card"><h3>Error boundary</h3><p>The Login screen uses <code>getApiErrorStatus</code> instead of importing Axios internals. Status 400 gets a credential message; other failures get a network/general message.</p></div><div class="card"><h3>Navigation effect</h3><p>Login does not call <code>navigate()</code>. It changes auth state; the root navigator responds to that state.</p></div></div>
+</section>
+
+<section id="auth-code">
+<h2>5. Authentication code workflow</h2>
+<h3>Secure token handler</h3>
+<p>Only <code>src/handler/Token/index.ts</code> imports Keychain. The rest of the app uses three small functions, keeping the storage implementation replaceable.</p>
+<pre><code>saveToken(token)
+  → Keychain.setGenericPassword('CoffeeNotes', token)
+
+getToken()
+  → Keychain.getGenericPassword()
+  → credentials.password or null
+
+clearToken()
+  → Keychain.resetGenericPassword()</code></pre>
+<h3>AuthContext</h3>
+<p><code>AuthProvider</code> exposes <code>token</code>, <code>isLoading</code>, <code>signIn</code>, and <code>signOut</code> to all descendants. <code>useAuth()</code> throws if used outside the provider, making an invalid component tree fail clearly.</p>
+<pre><code>signIn(nextToken)
+  → setToken(nextToken)
+
+signOut()
+  → clearToken()
+  → setToken(null)</code></pre>
+<h3>RootStack protection</h3>
+<p>The authenticated screens are conditionally registered only when <code>token</code> exists. The navigator key changes between <code>authenticated</code> and <code>unauthenticated</code>, so React Navigation receives a fresh tree after sign in or logout.</p>
+<pre><code>&lt;Stack.Navigator
+  key={token ? 'authenticated' : 'unauthenticated'}
+  initialRouteName={token ? 'Drawer' : 'Login'}
+&gt;
+  {token &amp;&amp; &lt;Stack.Screen name="Drawer" component={DrawerStack} /&gt;}
+  {!token &amp;&amp; &lt;Stack.Screen name="Login" component={Login} /&gt;}
+&lt;/Stack.Navigator&gt;</code></pre>
+<div class="success"><strong>Logout consequence:</strong> clearing the token removes the authenticated navigator. The user cannot press Android Back to return to Home or Profile from the Login screen.</div>
+</section>
+
+<section id="navigation">
+<h2>6. Navigation tree after login</h2>
+<pre><code>RootStack
+├── Login                         (only when token is absent)
+└── DrawerStack                   (only when token exists)
+    ├── MainTabs
+    │   ├── Home
+    │   ├── Offers                 (badge = offers.length)
+    │   └── Profile                (Log out)
+    ├── About Us
+    └── Contact Us
+
+RootStack also registers authenticated detail routes:
+├── CoffeeMenu
+├── Notes
+├── DrinkDetail       { drinkId: string }
+├── FoodMenu
+└── RecipeDetail      { recipeId: number }</code></pre>
+<p><code>RootStackParamList</code>, <code>DrawerParamList</code>, and <code>MainTabParamList</code> make route names and parameters type-safe. The Home tab uses a composite navigation type because it can navigate from the tab navigator to root-stack routes such as Coffee Menu, Notes, and Food Menu.</p>
+</section>
+
+<section id="features">
+<h2>7. Feature dataflows</h2>
+<h3>Notes: React state ⇄ MMKV</h3>
+<div class="flow"><div class="step"><b>Open Notes</b><code>useNotes</code> reads <code>KEY_NOTES</code>.</div><div class="arrow">→</div><div class="step"><b>Parse safely</b>JSON becomes an array; invalid/missing data becomes <code>[]</code>.</div><div class="arrow">→</div><div class="step"><b>User changes notes</b>Add, edit, delete, undo, or search updates React state.</div><div class="arrow">→</div><div class="step"><b>Persist</b><code>useEffect</code> serializes notes and calls <code>storage.set</code>.</div></div>
+<pre><code>const savedNotes = storage.getString(StaticVariables.KEY_NOTES);
+const parsedNotes: unknown = JSON.parse(savedNotes);
+return Array.isArray(parsedNotes) ? parsedNotes as Note[] : [];
+
+useEffect(() =&gt; {
+  storage.set(StaticVariables.KEY_NOTES, JSON.stringify(notes));
+}, [notes]);</code></pre>
+<p>Search filters the in-memory list case-insensitively. Delete records the original note and index; Undo restores it for up to four seconds and avoids duplicate IDs.</p>
+
+<h3>Coffee Menu → Drink Detail</h3>
+<div class="flow"><div class="step"><b>Shared source</b><code>drinks.ts</code> exports the drink array.</div><div class="arrow">→</div><div class="step"><b>List</b><code>CoffeeMenu</code> renders a <code>FlatList</code>.</div><div class="arrow">→</div><div class="step"><b>Tap row</b>Only <code>drinkId</code> is sent through navigation.</div><div class="arrow">→</div><div class="step"><b>Detail</b><code>DrinkDetail</code> finds the drink in the shared array.</div></div>
+<pre><code>navigation.navigate(StaticVariables.PAGE_DRINK_DETAIL, {
+  drinkId: item.id,
+});
+
+const drink = drinks.find(item =&gt; item.id === route.params?.drinkId);</code></pre>
+
+<h3>Food Menu → DummyJSON API → Recipe Detail</h3>
+<div class="flow"><div class="step"><b>FoodMenu mounts</b><code>useRecipes</code> starts loading.</div><div class="arrow">→</div><div class="step"><b>API service</b><code>getRecipes()</code> calls <code>GET /recipes</code>.</div><div class="arrow">→</div><div class="step"><b>List state</b>Recipes enter local React state.</div><div class="arrow">→</div><div class="step"><b>Tap recipe</b>Only numeric <code>recipeId</code> is passed.</div><div class="arrow">→</div><div class="step"><b>Detail API</b><code>getRecipe(id)</code> loads full ingredients/instructions.</div></div>
+<p>Adding a dish validates the name, calls <code>POST /recipes/add</code>, and prepends the returned summary. Loading, retry, 404, and general error states are handled in the hook/screen.</p>
+
+<h3>Profile → Logout</h3>
+<pre><code>Profile
+  → useAuth().signOut()
+  → clearToken()
+  → AuthContext.setToken(null)
+  → RootStack key becomes “unauthenticated”
+  → Login screen</code></pre>
+</section>
+
+<section id="concepts">
+<h2>8. Concepts used</h2>
+<div class="table-wrap"><table><thead><tr><th>Concept</th><th>Where it appears</th><th>Why it is used</th></tr></thead><tbody>
+<tr><td>Controlled inputs</td><td>Login, Notes, Food Menu</td><td>React state is the source of truth for text fields and validation.</td></tr>
+<tr><td><code>useState</code></td><td>Login, Notes, Food Menu, Recipe Detail</td><td>Stores values that affect rendering.</td></tr>
+<tr><td><code>useEffect</code></td><td>AuthContext, Notes, Food Menu, Recipe Detail</td><td>Runs storage reads/writes, timers, and API side effects after render.</td></tr>
+<tr><td>React Context</td><td><code>AuthContext</code></td><td>Shares auth state/actions without passing a token through every screen.</td></tr>
+<tr><td>Native secure storage</td><td>Keychain token handler</td><td>Stores the access token in OS-protected storage instead of plain MMKV.</td></tr>
+<tr><td>Fast local storage</td><td>MMKV Notes handler</td><td>Persists ordinary app data as JSON text on the device.</td></tr>
+<tr><td>Typed navigation</td><td><code>*ParamList</code> types</td><td>Prevents invalid route names and missing/wrong route parameters.</td></tr>
+<tr><td>Axios service boundary</td><td><code>src/services/Api</code></td><td>Keeps base URL, requests, response types, and error status logic in one place.</td></tr>
+<tr><td>Conditional navigator tree</td><td><code>RootStack</code></td><td>Auth state controls which screens exist, not imperative navigation calls.</td></tr>
+<tr><td>Native module mocks</td><td><code>jest.setup.js</code></td><td>Lets Jest test JavaScript behavior without loading Android/iOS Keychain/MMKV code.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="new-code">
+<h2>9. Newly added and modified code</h2>
+<p>This inventory reflects the current working tree on branch <code>storage_mkmv_keychain</code>. It distinguishes application behavior from generated dependency lockfile changes.</p>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>File</th><th>What the code adds or changes</th></tr></thead><tbody>
+<tr><td><span class="tag">new</span></td><td><code>src/modules/Login/index.tsx</code></td><td>Username/password form, validation, loading state, API call, token save, and friendly errors.</td></tr>
+<tr><td><span class="tag">new</span></td><td><code>src/modules/Login/style.ts</code></td><td>Login screen layout, inputs, errors, button, and disabled state styles.</td></tr>
+<tr><td><span class="tag">new</span></td><td><code>src/services/Context/AuthContext.tsx</code></td><td>Startup token hydration plus <code>signIn</code>/<code>signOut</code>.</td></tr>
+<tr><td><span class="tag">new</span></td><td><code>src/handler/Token/index.ts</code></td><td>Keychain wrapper: save, read, and clear token.</td></tr>
+<tr><td><span class="tag">new</span></td><td><code>src/handler/Storage/index.ts</code></td><td>Single MMKV instance.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/services/Navigation/RootStack.tsx</code></td><td>Loading screen and token-gated Login/authenticated branches.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/services/Navigation/index.tsx</code></td><td>Wraps NavigationContainer with AuthProvider.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/services/Navigation/types.ts</code></td><td>Adds the Login route to the root route contract.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/services/Api/index.ts</code></td><td>Adds <code>loginUser</code> and exported Axios status extraction.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/services/Api/types.ts</code></td><td>Adds the typed <code>LoginResponse</code>.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/modules/Notes/hooks/useNotes.ts</code></td><td>Loads Notes from MMKV and writes every notes-state change back to MMKV.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/modules/Profile/index.tsx</code></td><td>Adds the Log out action through AuthContext.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/modules/Profile/style.ts</code></td><td>Adds logout button styles.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>src/preference/StaticVariables.ts</code></td><td>Adds <code>KEYCHAIN_SERVICE</code>, <code>KEY_NOTES</code>, and <code>PAGE_LOGIN</code>.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>package.json</code></td><td>Adds Keychain/MMKV/Nitro dependencies and uses the local React Native CLI path in scripts.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>jest.setup.js</code></td><td>Mocks MMKV with a Map and Keychain with async Jest functions.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>__tests__/Api.test.ts</code></td><td>Verifies the login request body and response.</td></tr>
+<tr><td><span class="tag">changed</span></td><td><code>__tests__/navigation.test.tsx</code></td><td>Verifies Login route/key constants and Notes storage key.</td></tr>
+<tr><td><span class="tag">generated</span></td><td><code>package-lock.json</code>, <code>yarn.lock</code></td><td>Resolved dependency graph changes for native storage packages.</td></tr>
+</tbody></table></div>
+
+<h3>New source file excerpts</h3>
+<details><summary><code>src/handler/Storage/index.ts</code></summary><pre><code>import { createMMKV } from 'react-native-mmkv';
+
+const storage = createMMKV();
+
+export default storage;</code></pre></details>
+<details><summary><code>src/handler/Token/index.ts</code></summary><pre><code>import * as Keychain from 'react-native-keychain';
+import StaticVariables from '../../preference/StaticVariables';
+
+export const saveToken = async (token: string): Promise&lt;void&gt; =&gt; {
+  await Keychain.setGenericPassword(StaticVariables.KEYCHAIN_SERVICE, token);
+};
+
+export const getToken = async (): Promise&lt;string | null&gt; =&gt; {
+  const credentials = await Keychain.getGenericPassword();
+  return credentials ? credentials.password : null;
+};
+
+export const clearToken = async (): Promise&lt;void&gt; =&gt; {
+  await Keychain.resetGenericPassword();
+};</code></pre></details>
+<details><summary><code>src/services/Context/AuthContext.tsx</code></summary><pre><code>import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { clearToken, getToken } from '../../handler/Token';
+
+type AuthContextValue = {
+  token: string | null;
+  isLoading: boolean;
+  signIn: (token: string) =&gt; void;
+  signOut: () =&gt; Promise&lt;void&gt;;
+};
+
+const AuthContext = createContext&lt;AuthContextValue | undefined&gt;(undefined);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [token, setToken] = useState&lt;string | null&gt;(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() =&gt; {
+    let isMounted = true;
+
+    getToken()
+      .then(savedToken =&gt; {
+        if (!isMounted) return;
+        setToken(savedToken);
+        setIsLoading(false);
+      })
+      .catch(() =&gt; {
+        if (!isMounted) return;
+        setIsLoading(false);
+      });
+
+    return () =&gt; {
+      isMounted = false;
+    };
+  }, []);
+
+  const value = useMemo(
+    () =&gt; ({
+      token,
+      isLoading,
+      signIn: (nextToken: string) =&gt; setToken(nextToken),
+      signOut: async () =&gt; {
+        await clearToken();
+        setToken(null);
+      },
+    }),
+    [isLoading, token],
+  );
+
+  return &lt;AuthContext.Provider value={value}&gt;{children}&lt;/AuthContext.Provider&gt;;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
+  return context;
+}</code></pre></details>
+<details><summary><code>src/modules/Login/index.tsx</code></summary><pre><code>import React, { useState } from 'react';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { getApiErrorStatus, loginUser } from '../../services/Api';
+import { useAuth } from '../../services/Context/AuthContext';
+import { saveToken } from '../../handler/Token';
+import styles from './style';
+
+export default function Login() {
+  const { signIn } = useAuth();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [usernameError, setUsernameError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [requestError, setRequestError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleLogin = async () => {
+    const nextUsernameError = username.trim() === '' ? 'Username is required' : '';
+    const nextPasswordError = password === '' ? 'Password is required' : '';
+    setUsernameError(nextUsernameError);
+    setPasswordError(nextPasswordError);
+    setRequestError('');
+
+    if (nextUsernameError || nextPasswordError) return;
+
+    setIsSubmitting(true);
+    try {
+      const response = await loginUser(username.trim(), password);
+      await saveToken(response.accessToken);
+      signIn(response.accessToken);
+    } catch (error) {
+      setRequestError(
+        getApiErrorStatus(error) === 400
+          ? 'Wrong username or password'
+          : 'Unable to log in. Check your internet connection and try again.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Welcome back</Text>
+      <Text style={styles.subtitle}>Log in to continue to CoffeeNotes.</Text>
+      <TextInput value={username} onChangeText={setUsername} placeholder="Username" />
+      <TextInput value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry />
+      <Pressable disabled={isSubmitting} onPress={handleLogin}>
+        {isSubmitting ? <ActivityIndicator /> : <Text>Log in</Text>}
+      </Pressable>
+    </View>
+  );
+}</code></pre><p class="small">The artifact shows the behavior-critical logic and shortened JSX layout; the full styled JSX is in the source file.</p></details>
+<details><summary><code>src/modules/Login/style.ts</code></summary><pre><code>import { StyleSheet } from 'react-native';
+import { theme } from '../../theme/theme';
+
+export default StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', padding: theme.spacing.xl },
+  title: { color: theme.colors.text, fontSize: 36, fontWeight: '800' },
+  input: { backgroundColor: theme.colors.surface, borderWidth: 1, padding: theme.spacing.md },
+  error: { color: theme.colors.primary, fontSize: theme.fontSize.sm },
+  button: { backgroundColor: theme.colors.primary, borderRadius: theme.radius.md, padding: theme.spacing.md },
+  buttonText: { color: theme.colors.onPrimary, fontWeight: '800' },
+  disabled: { opacity: 0.6 },
+});</code></pre><p class="small">The real file contains the complete spacing, border, subtitle, request-error, and pressed-state styles.</p></details>
+
+<h3>Behavior-critical additions in changed files</h3>
+<details><summary><code>src/services/Api/index.ts</code> — login request</summary><pre><code>export const loginUser = async (
+  username: string,
+  password: string,
+): Promise&lt;LoginResponse&gt; =&gt; {
+  const response = await api.post&lt;LoginResponse&gt;('/auth/login', { username, password });
+  return response.data;
+};
+
+export const getApiErrorStatus = (error: unknown): number | undefined =&gt; {
+  if (!axios.isAxiosError(error)) return undefined;
+  return error.response?.status;
+};</code></pre></details>
+<details><summary><code>src/modules/Notes/hooks/useNotes.ts</code> — persistence additions</summary><pre><code>const [notes, setNotes] = useState&lt;Note[]&gt;(() =&gt; {
+  const savedNotes = storage.getString(StaticVariables.KEY_NOTES);
+  if (!savedNotes) return [];
+
+  try {
+    const parsedNotes: unknown = JSON.parse(savedNotes);
+    return Array.isArray(parsedNotes) ? (parsedNotes as Note[]) : [];
+  } catch {
+    return [];
+  }
+});
+
+useEffect(() =&gt; {
+  storage.set(StaticVariables.KEY_NOTES, JSON.stringify(notes));
+}, [notes]);</code></pre></details>
+<details><summary><code>src/services/Navigation/RootStack.tsx</code> — auth branches</summary><pre><code>const { token, isLoading } = useAuth();
+
+if (isLoading) {
+  return (
+    &lt;View style={styles.loading}&gt;
+      &lt;ActivityIndicator color={Colors.primary} /&gt;
+    &lt;/View&gt;
+  );
+}
+
+return (
+  &lt;Stack.Navigator
+    key={token ? 'authenticated' : 'unauthenticated'}
+    initialRouteName={token ? StaticVariables.PAGE_DRAWER : StaticVariables.PAGE_LOGIN}
+  &gt;
+    {token &amp;&amp; &lt;Stack.Screen name={StaticVariables.PAGE_DRAWER} component={DrawerStack} /&gt;}
+    {token &amp;&amp; &lt;Stack.Screen name={StaticVariables.PAGE_NOTES} component={Notes} /&gt;}
+    {!token &amp;&amp; &lt;Stack.Screen name={StaticVariables.PAGE_LOGIN} component={Login} /&gt;}
+  &lt;/Stack.Navigator&gt;
+);</code></pre></details>
+<details><summary><code>src/modules/Profile/index.tsx</code> — logout action</summary><pre><code>const { signOut } = useAuth();
+
+&lt;Pressable onPress={signOut}&gt;
+  &lt;Text style={styles.logoutButtonText}&gt;Log out&lt;/Text&gt;
+&lt;/Pressable&gt;</code></pre></details>
+<details><summary><code>jest.setup.js</code> — native test doubles</summary><pre><code>jest.mock('react-native-mmkv', () =&gt; {
+  const values = new Map();
+  return {
+    createMMKV: () =&gt; ({
+      getString: key =&gt; values.get(key),
+      remove: key =&gt; values.delete(key),
+      set: (key, value) =&gt; values.set(key, value),
+    }),
+  };
+});
+
+jest.mock('react-native-keychain', () =&gt; ({
+  getGenericPassword: jest.fn().mockResolvedValue(false),
+  resetGenericPassword: jest.fn().mockResolvedValue(true),
+  setGenericPassword: jest.fn().mockResolvedValue(true),
+}));</code></pre></details>
+<details><summary>Tests added or changed</summary><pre><code>// __tests__/Api.test.ts
+test('logs in with a username and password', async () =&gt; {
+  const response = { accessToken: 'access-token', username: 'emilys' };
+  mockPost.mockResolvedValue({ data: response });
+
+  await expect(loginUser('emilys', 'emilyspass')).resolves.toEqual(response);
+  expect(mockPost).toHaveBeenCalledWith('/auth/login', {
+    username: 'emilys',
+    password: 'emilyspass',
+  });
+});
+
+// __tests__/navigation.test.tsx
+expect(StaticVariables.PAGE_LOGIN).toBe('Login');
+expect(StaticVariables.KEY_NOTES).toBe('notes');</code></pre></details>
+</section>
+
+<section id="testing">
+<h2>10. Testing and verification</h2>
+<h3>Automated checks</h3>
+<pre><code>npm test -- --runInBand
+npx tsc --noEmit
+npm run lint</code></pre>
+<p>The API test verifies the exact login endpoint and request body. The navigation test verifies the route constants and Notes persistence key. Jest mocks native MMKV and Keychain so these JavaScript tests do not require a running native device.</p>
+<h3>Manual Android/iOS flow</h3>
+<ol><li>Launch with no Keychain credential: Login appears after the startup spinner.</li><li>Submit empty fields: required messages appear and no request is sent.</li><li>Submit invalid credentials: the credential error appears.</li><li>Submit valid DummyJSON credentials: the token is saved and Home appears.</li><li>Close/reopen: the Keychain token restores the authenticated tree.</li><li>Open Notes, add/edit/delete/undo, close/reopen Notes: data remains through MMKV.</li><li>Open Profile and log out: token clears and Login returns.</li><li>Press Back after logout: the authenticated screens do not return.</li></ol>
+<div class="warning"><strong>Native rebuild:</strong> MMKV, Nitro Modules, and Keychain include native code. Installing or changing them requires a native rebuild; restarting Metro alone is not enough.</div>
+</section>
+
+<section id="limits">
+<h2>11. Current limitations and next steps</h2>
+<ul><li>The app checks whether a token exists, not whether the token is still valid.</li><li>DummyJSON access tokens can expire. A future version could validate with <code>/auth/me</code> at startup or react to a 401 response.</li><li>The profile currently displays static profile text; it does not render the logged-in user returned by the API.</li><li>Notes are stored locally on the device and are not synchronized to a server or account.</li></ul>
+<p>Those are product/architecture follow-ups, not required to understand the current login, persistence, navigation, and feature flows documented above.</p>
+</section>
+
+<footer class="footer">Generated from the CoffeeNotes source tree and current working-tree changes. Open this file directly in a browser; it has no external CSS, JavaScript, or network dependency.</footer>
+</div>
+</div>
+</main>
+</body>
+</html>

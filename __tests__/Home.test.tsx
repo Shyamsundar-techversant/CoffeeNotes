@@ -29,7 +29,9 @@ test('navigates to the coffee menu and notes screens', () => {
 
   buttons[0].props.onPress();
   buttons[1].props.onPress();
+  buttons[2].props.onPress();
 
   expect(mockNavigation.navigate).toHaveBeenNthCalledWith(1, StaticVariables.PAGE_COFFEE_MENU);
   expect(mockNavigation.navigate).toHaveBeenNthCalledWith(2, StaticVariables.PAGE_NOTES);
+  expect(mockNavigation.navigate).toHaveBeenNthCalledWith(3, StaticVariables.PAGE_FOOD_MENU);
 });

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import storage from '../../../handler/Storage';
+import StaticVariables from '../../../preference/StaticVariables';
 import type { DeletedNote, Note } from '../types';
 
 type UseNotesResult = {
@@ -14,13 +16,27 @@ type UseNotesResult = {
 };
 
 export default function useNotes(): UseNotesResult {
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [notes, setNotes] = useState<Note[]>(() => {
+    const savedNotes = storage.getString(StaticVariables.KEY_NOTES);
+    if (!savedNotes) return [];
+
+    try {
+      const parsedNotes: unknown = JSON.parse(savedNotes);
+      return Array.isArray(parsedNotes) ? (parsedNotes as Note[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [searchText, setSearchText] = useState('');
   const [lastDeleted, setLastDeleted] = useState<DeletedNote | null>(null);
 
   const filteredNotes = notes.filter(note =>
     note.text.toLowerCase().includes(searchText.trim().toLowerCase()),
   );
+
+  useEffect(() => {
+    storage.set(StaticVariables.KEY_NOTES, JSON.stringify(notes));
+  }, [notes]);
 
   useEffect(() => {
     if (!lastDeleted) return;
