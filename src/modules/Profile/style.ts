@@ -19,6 +19,47 @@ export default StyleSheet.create({
     marginBottom: theme.spacing.md,
     width: 112,
   },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: theme.colors.overlay,
+    justifyContent: 'center',
+    padding: theme.spacing.md,
+  },
+  modalCard: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+  },
+  modalTitle: {
+    color: theme.colors.text,
+    fontSize: theme.fontSize.lg,
+    fontWeight: '700',
+    marginBottom: theme.spacing.sm,
+  },
+  modalButton: {
+    borderRadius: theme.radius.sm,
+    padding: theme.spacing.md,
+  },
+  modalButtonText: {
+    color: theme.colors.primary,
+    fontSize: theme.fontSize.md,
+    fontWeight: '700',
+  },
+  deleteButtonText: {
+    color: theme.colors.danger,
+    fontSize: theme.fontSize.md,
+    fontWeight: '700',
+  },
+  cancelButton: {
+    borderTopColor: theme.colors.border,
+    borderTopWidth: 1,
+    marginTop: theme.spacing.xs,
+  },
+  cancelButtonText: {
+    color: theme.colors.textMuted,
+    fontSize: theme.fontSize.md,
+    fontWeight: '700',
+  },
   initials: {
     color: theme.colors.onPrimary,
     fontSize: 34,
