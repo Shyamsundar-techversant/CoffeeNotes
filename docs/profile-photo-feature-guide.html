@@ -231,6 +231,109 @@
     </section>
 
     <section>
+      <h2>Photo case: packages installed and why</h2>
+      <p>
+        The feature uses three native packages for different jobs. The React Native built-ins handle the screen and modal;
+        the installed packages handle the operating-system camera, permissions, and file copy.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Package / API</th><th>Why this feature needs it</th><th>Where it is used</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>react-native-image-picker</code><br><small>8.3.0</small></td>
+              <td>Opens the camera or system photo picker and returns the selected image.</td>
+              <td><code>ProfilePhoto.tsx</code>: <code>launchCamera</code>, <code>launchImageLibrary</code>, <code>ImagePickerResponse</code>.</td>
+            </tr>
+            <tr>
+              <td><code>react-native-permissions</code><br><small>5.7.1</small></td>
+              <td>Checks the current camera permission, requests it when possible, and opens app settings when blocked.</td>
+              <td><code>handler/Permission/index.ts</code> only. The component imports the handler, never the package directly.</td>
+            </tr>
+            <tr>
+              <td><code>@dr.pogodin/react-native-fs</code><br><small>2.41.0</small></td>
+              <td>Copies the temporary picker file into app-private storage and checks/deletes saved files.</td>
+              <td><code>handler/Photo/index.ts</code> only: <code>DocumentDirectoryPath</code>, <code>copyFile</code>, <code>exists</code>, <code>unlink</code>.</td>
+            </tr>
+            <tr>
+              <td><code>react-native-mmkv</code><br><small>already in the app</small></td>
+              <td>Stores the saved file path as a small persistent string. It does not store the image bytes.</td>
+              <td><code>ProfilePhoto.tsx</code> through the existing <code>handler/Storage</code> wrapper.</td>
+            </tr>
+            <tr>
+              <td>React Native built-ins</td>
+              <td><code>Modal</code> presents actions, <code>Image</code> renders the saved file, <code>Pressable</code> handles taps, and <code>Alert</code> explains failures.</td>
+              <td><code>ProfilePhoto.tsx</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Android also has <code>&lt;uses-permission android:name="android.permission.CAMERA" /&gt;</code> in
+        <code>android/app/src/main/AndroidManifest.xml</code>. The manifest declaration makes the permission available;
+        <code>askCameraPermission()</code> performs the runtime check/request before the camera opens.
+      </p>
+    </section>
+
+    <section>
+      <h2>Photo case: app workflow</h2>
+      <div class="sequence">
+        <article><div><h3>1. The Profile screen starts</h3><p><code>Profile</code> creates <code>photoUri</code> with <code>useState(null)</code>. It passes the value and <code>setPhotoUri</code> to <code>ProfilePhoto</code>.</p></div></article>
+        <article><div><h3>2. The photo component restores saved data</h3><p>Its <code>useEffect</code> reads <code>profilePhoto</code> from MMKV. If the physical file exists, the raw path becomes an image display URI. If it is missing, the stale key is removed and initials remain.</p></div></article>
+        <article><div><h3>3. The user taps the circle</h3><p><code>modalVisible</code> changes from <code>false</code> to <code>true</code>. The transparent modal appears over the Profile screen. Android back calls <code>onRequestClose</code> and closes it without changing the photo.</p></div></article>
+        <article><div><h3>4. The user chooses Take photo</h3><p>The modal closes first. <code>askCameraPermission()</code> checks the camera. Only a <code>granted</code> result reaches <code>launchCamera</code>. Denied and blocked results show different messages.</p></div></article>
+        <article><div><h3>5. The user chooses the gallery</h3><p>The modal closes first and <code>launchImageLibrary</code> opens with <code>mediaType: 'photo'</code>. The Android photo picker path does not need a separate gallery read permission.</p></div></article>
+        <article><div><h3>6. The picker returns</h3><p>The callback checks <code>didCancel</code>, then <code>errorCode</code>, then safely reads <code>assets?.[0]?.uri</code>. Backing out returns without mutating state.</p></div></article>
+        <article><div><h3>7. The selected file is made durable</h3><p><code>savePhoto</code> copies the picker cache file to <code>DocumentDirectoryPath</code>. The old saved file is deleted, the new raw path is written to MMKV, and <code>photoUri</code> receives the <code>file://</code> display form.</p></div></article>
+        <article><div><h3>8. Delete reverses the state</h3><p>Delete closes the modal, removes the saved file, removes the MMKV key, and calls <code>onPhotoChange(null)</code>. The component then renders <code>CN</code> again.</p></div></article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Photo case: code workflow</h2>
+      <div class="card">
+        <h3>Runtime path for taking a photo</h3>
+        <pre><code>Tap circle
+  → setModalVisible(true)
+  → tap Take photo
+  → setModalVisible(false)
+  → askCameraPermission()
+      → check camera permission
+      → request if needed
+      → return granted | denied | blocked
+  → granted: launchCamera(pickerOptions, handlePickerResponse)
+  → callback: handlePickerResponse(response)
+      → didCancel: stop
+      → errorCode: show Alert, stop
+      → assets[0].uri: handlePhotoSelected(uri)
+  → savePhoto(uri)
+  → delete old MMKV path
+  → storage.set(KEY_PROFILE_PHOTO, newPath)
+  → onPhotoChange(`file://${newPath}`)
+  → Image renders the saved file</code></pre>
+      </div>
+      <div class="card" style="margin-top: 16px">
+        <h3>Runtime path for choosing from the gallery</h3>
+        <pre><code>Tap circle
+  → tap Choose from gallery
+  → setModalVisible(false)
+  → launchImageLibrary({ mediaType: 'photo' }, handlePickerResponse)
+  → same response handling as camera
+  → same savePhoto() and MMKV workflow</code></pre>
+      </div>
+      <div class="card" style="margin-top: 16px">
+        <h3>Runtime path after a full restart</h3>
+        <pre><code>ProfilePhoto mounts
+  → useEffect runs
+  → storage.getString(KEY_PROFILE_PHOTO)
+  → photoExists(savedPath)
+      → true: onPhotoChange(`file://${savedPath}`)
+      → false: storage.remove(KEY_PROFILE_PHOTO), onPhotoChange(null)
+  → Profile renders the restored image or initials</code></pre>
+      </div>
+    </section>
+
+    <section>
       <h2>3. Camera permission workflow</h2>
       <p>
         Only <code>src/handler/Permission/index.ts</code> imports <code>react-native-permissions</code>.
@@ -450,6 +553,120 @@ if (uri) void handlePhotoSelected(uri);</code></pre>
 if (await photoExists(savedPath)) onPhotoChange(fileUri);
 else { storage.remove(KEY_PROFILE_PHOTO); onPhotoChange(null); }</code></pre>
         </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Photo case: line-by-line code map</h2>
+      <p>
+        The tables below follow the source line numbers on the <code>week4/keep-photo</code> branch. Each row identifies
+        an exact line or a contiguous group of lines that performs one small operation, so the code can be read from top to bottom.
+      </p>
+
+      <div class="card">
+        <h3><code>src/handler/Permission/index.ts</code></h3>
+        <div class="table-wrap">
+          <table class="line-table">
+            <thead><tr><th>Lines</th><th>Code role</th><th>What happens</th></tr></thead>
+            <tbody>
+              <tr><td>1–7</td><td>Imports</td><td>Imports only the permission APIs needed by this handler: check, request, settings, permission constants, and result constants.</td></tr>
+              <tr><td>9</td><td>Return type</td><td>Defines the app-level status union: the UI only needs granted, denied, or blocked.</td></tr>
+              <tr><td>11</td><td>Function declaration</td><td>Starts the asynchronous camera-permission workflow and promises one of the three app statuses.</td></tr>
+              <tr><td>12</td><td>Permission identity</td><td>Selects Android's camera permission constant.</td></tr>
+              <tr><td>13</td><td>Initial check</td><td>Reads the current system permission without showing a prompt.</td></tr>
+              <tr><td>15</td><td>Granted branch</td><td>Immediately returns granted; the caller may open the camera.</td></tr>
+              <tr><td>16</td><td>Blocked branch</td><td>Immediately returns blocked; the caller should direct the user to settings.</td></tr>
+              <tr><td>18</td><td>Runtime request</td><td>Requests the permission because the initial check was neither granted nor blocked.</td></tr>
+              <tr><td>19–20</td><td>Request result</td><td>Maps a successful or permanently refused request to the same app-level statuses.</td></tr>
+              <tr><td>22</td><td>Denied fallback</td><td>Maps every remaining result to denied, including a normal refusal.</td></tr>
+              <tr><td>25</td><td>Settings export</td><td>Allows the UI to call openSettings through this handler without importing the permission package itself.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px">
+        <h3><code>src/handler/Photo/index.ts</code></h3>
+        <div class="table-wrap">
+          <table class="line-table">
+            <thead><tr><th>Lines</th><th>Code role</th><th>What happens</th></tr></thead>
+            <tbody>
+              <tr><td>1–6</td><td>Filesystem imports</td><td>Imports copyFile, the app-private document directory, exists, and unlink. This is the only file that imports the filesystem package.</td></tr>
+              <tr><td>8</td><td>Path normalization</td><td>Removes a leading file:// prefix because filesystem methods expect a raw path.</td></tr>
+              <tr><td>10</td><td>savePhoto declaration</td><td>Starts the asynchronous copy and promises the new raw destination path.</td></tr>
+              <tr><td>11</td><td>Source path</td><td>Normalizes the picker URI before passing it to copyFile.</td></tr>
+              <tr><td>12</td><td>Extension detection</td><td>Keeps the source extension when possible and falls back to jpg.</td></tr>
+              <tr><td>13–15</td><td>Unique destination</td><td>Builds a private filename from DocumentDirectoryPath, the current time, and a short random suffix.</td></tr>
+              <tr><td>17</td><td>Copy</td><td>Copies the temporary picker file into app-private storage and waits for the native operation to finish.</td></tr>
+              <tr><td>18</td><td>Return</td><td>Gives the caller the raw saved path for MMKV and later file operations.</td></tr>
+              <tr><td>21–23</td><td>photoExists</td><td>Normalizes the path and asks the native filesystem whether the saved file still exists.</td></tr>
+              <tr><td>25</td><td>deletePhoto declaration</td><td>Starts the safe deletion workflow.</td></tr>
+              <tr><td>26</td><td>Delete path</td><td>Normalizes a raw path or file URI.</td></tr>
+              <tr><td>27</td><td>Safe delete</td><td>Checks first, then unlinks only when the file exists; deleting a missing file does not crash.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px">
+        <h3><code>src/modules/Profile/components/ProfilePhoto.tsx</code></h3>
+        <div class="table-wrap">
+          <table class="line-table">
+            <thead><tr><th>Lines</th><th>Code role</th><th>What happens</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>React hooks</td><td>Imports useEffect for restore-on-mount and useState for modal visibility.</td></tr>
+              <tr><td>2</td><td>React Native UI</td><td>Imports Alert, Image, Modal, Pressable, Text, and View for the photo case.</td></tr>
+              <tr><td>3–7</td><td>Picker API</td><td>Imports camera/gallery launch functions and the response type.</td></tr>
+              <tr><td>8–12</td><td>Project handlers</td><td>Connects permission, photo filesystem, MMKV storage, the storage key, and Profile styles.</td></tr>
+              <tr><td>14–17</td><td>Component contract</td><td>Receives the current display URI and a callback that updates the parent screen.</td></tr>
+              <tr><td>19–21</td><td>Picker options</td><td>Restricts both native flows to photos instead of video or mixed media.</td></tr>
+              <tr><td>23–24</td><td>Display URI helper</td><td>Adds file:// only when rendering a raw saved filesystem path.</td></tr>
+              <tr><td>26–30</td><td>Component and local state</td><td>Declares the component and tracks whether the action modal is visible.</td></tr>
+              <tr><td>32–34</td><td>Restore effect setup</td><td>Runs a mount-time async restore and uses isMounted to avoid updating an unmounted component.</td></tr>
+              <tr><td>35–36</td><td>Read MMKV</td><td>Reads the raw saved path. No path means there is nothing to restore.</td></tr>
+              <tr><td>38–40</td><td>Existing-file branch</td><td>Checks the physical file, converts the raw path to a display URI, updates Profile, and returns.</td></tr>
+              <tr><td>43–44</td><td>Missing-file branch</td><td>Removes stale MMKV data and explicitly restores initials.</td></tr>
+              <tr><td>47–50</td><td>Restore error branch</td><td>If the filesystem check fails, removes the unusable key and avoids a broken image.</td></tr>
+              <tr><td>52–55</td><td>Effect cleanup</td><td>Marks the effect inactive during unmount and reruns only when the callback identity changes.</td></tr>
+              <tr><td>57–59</td><td>Selection handler setup</td><td>Starts saving a returned picker URI and reserves a variable for cleanup if a later step fails.</td></tr>
+              <tr><td>60–61</td><td>Save first</td><td>Copies the new photo before touching the old saved photo.</td></tr>
+              <tr><td>62–64</td><td>Replace old file</td><td>Reads the old MMKV path and deletes it after the new copy succeeds.</td></tr>
+              <tr><td>66–67</td><td>Commit new state</td><td>Stores the new raw path and tells Profile to render its file:// form.</td></tr>
+              <tr><td>68–74</td><td>Save failure</td><td>Attempts to remove a partially created new file and shows a friendly error while preserving the old photo.</td></tr>
+              <tr><td>77–84</td><td>Delete workflow</td><td>Closes the modal, deletes the saved file, removes the MMKV key, and sets the parent URI to null.</td></tr>
+              <tr><td>85–90</td><td>Delete failure</td><td>Shows an error and does not pretend the file was deleted.</td></tr>
+              <tr><td>93–94</td><td>Cancel response</td><td>Returns immediately when the user backs out of camera or gallery.</td></tr>
+              <tr><td>96–101</td><td>Picker error</td><td>Shows a friendly alert for errorCode and stops before changing photo state.</td></tr>
+              <tr><td>104–105</td><td>Asset URI</td><td>Safely reads the first asset URI and starts the persistence workflow only when it exists.</td></tr>
+              <tr><td>108–111</td><td>Gallery action</td><td>Closes the modal, then opens the photo-only library picker.</td></tr>
+              <tr><td>113–117</td><td>Camera action setup</td><td>Closes the modal, catches permission/native errors, and asks for permission before launch.</td></tr>
+              <tr><td>119–125</td><td>Denied branch</td><td>Explains why camera access is needed and never opens the camera.</td></tr>
+              <tr><td>127–136</td><td>Blocked branch</td><td>Explains the blocked state and provides Cancel/Open settings actions.</td></tr>
+              <tr><td>139</td><td>Granted branch</td><td>Launches the camera only after the handler returns granted.</td></tr>
+              <tr><td>140–145</td><td>Camera error branch</td><td>Converts an unexpected native failure into a user-facing alert.</td></tr>
+              <tr><td>148–158</td><td>Circle rendering</td><td>Pressing the circle opens the modal. A URI renders Image; null renders the CN initials View.</td></tr>
+              <tr><td>160–165</td><td>Modal behavior</td><td>Uses a transparent fade modal and closes it from Android back via onRequestClose.</td></tr>
+              <tr><td>166–192</td><td>Action buttons</td><td>Wires Take photo, gallery, Delete, and Cancel to their respective handlers.</td></tr>
+              <tr><td>193–195</td><td>Component end</td><td>Closes the fragment, returns the modal UI, and exports ProfilePhoto.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px">
+        <h3>Supporting lines outside the component</h3>
+        <div class="table-wrap">
+          <table class="line-table">
+            <thead><tr><th>File / lines</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>Profile/index.tsx:1–10</code></td><td>Imports useState and creates the parent-owned <code>photoUri</code> state.</td></tr>
+              <tr><td><code>Profile/index.tsx:15</code></td><td>Renders ProfilePhoto and passes <code>setPhotoUri</code> as <code>onPhotoChange</code>.</td></tr>
+              <tr><td><code>StaticVariables.ts:4</code></td><td>Defines the stable MMKV key <code>KEY_PROFILE_PHOTO: 'profilePhoto'</code>.</td></tr>
+              <tr><td><code>Profile/style.ts:19–60</code></td><td>Defines the circle, overlay, modal card, action buttons, delete color, and cancel divider.</td></tr>
+              <tr><td><code>AndroidManifest.xml</code></td><td>Declares the Android camera permission required by the runtime permission flow.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
