@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoffeeNotes — FlashList and Ionicons Feature Update</title>
+<style>
+:root{--bg:#f5efe7;--surface:#fffaf4;--surface2:#efe4d7;--text:#2d211b;--muted:#705f54;--accent:#9a5b35;--good:#2f7d58;--warn:#a56b16;--border:#dbc8b7;--code:#241a16;--codeText:#f9eee5}
+@media(prefers-color-scheme:dark){:root{--bg:#211916;--surface:#2b211d;--surface2:#392a23;--text:#f8eee5;--muted:#cbb9ab;--accent:#e8a778;--good:#8ad2a9;--warn:#e7b36b;--border:#594338;--code:#17100e;--codeText:#faeee6}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1220px;margin:auto;padding:30px 22px 70px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.hero{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:22px;padding:34px;margin-bottom:26px}.eyebrow{color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.hero h1{font-size:clamp(2.2rem,5vw,4.3rem);line-height:1.03;margin:10px 0 15px}.hero p{max-width:850px;color:var(--muted);font-size:1.05rem}.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:21px}.pill{border:1px solid var(--border);border-radius:999px;padding:5px 11px;background:var(--surface);color:var(--muted);font-size:.82rem}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:25px}.toc{position:sticky;top:15px;align-self:start;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:17px}.toc strong{display:block;color:var(--accent);margin-bottom:9px}.toc a{display:block;padding:4px 0;color:var(--muted);font-size:.9rem}.content{min-width:0}section{scroll-margin-top:20px;margin-bottom:42px}h2{font-size:1.8rem;line-height:1.15;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}h3{color:var(--accent);font-size:1.18rem;margin:26px 0 8px}p{margin:8px 0 14px}ul{padding-left:25px}li{margin:4px 0}.note,.warning,.success{border-left:4px solid var(--accent);background:var(--surface);border-radius:9px;padding:12px 15px;margin:15px 0}.success{border-color:var(--good)}.warning{border-color:var(--warn)}code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:color-mix(in srgb,var(--accent) 13%,transparent);border-radius:4px;padding:2px 5px;font-size:.9em}pre{overflow:auto;background:var(--code);color:var(--codeText);padding:17px;border-radius:11px;margin:12px 0 18px;font-size:.82rem;line-height:1.55}pre code{background:transparent;padding:0;color:inherit;white-space:pre}.flow{display:flex;align-items:stretch;gap:9px;overflow:auto;padding:7px 2px 14px}.step{min-width:155px;flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}.step b{display:block;color:var(--accent);font-size:.82rem;margin-bottom:4px}.arrow{align-self:center;color:var(--accent);font-size:1.5rem;font-weight:800}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:16px}.card h3{margin-top:0}.tree{background:var(--code);color:var(--codeText);border-radius:11px;padding:18px;overflow:auto;line-height:1.55}.tree .changed{color:#f6c28f}.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:11px;margin:15px 0}table{width:100%;border-collapse:collapse;background:var(--surface);min-width:650px}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border)}th{background:var(--surface2);color:var(--accent);font-size:.84rem}tr:last-child td{border-bottom:0}details{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:10px 0;overflow:hidden}summary{cursor:pointer;padding:12px 14px;color:var(--accent);font-weight:750}details pre{margin:0;border-radius:0;border-top:1px solid var(--border)}.footer{border-top:1px solid var(--border);padding-top:20px;color:var(--muted);font-size:.9rem}@media(max-width:860px){.layout{grid-template-columns:1fr}.toc{position:static}.grid{grid-template-columns:1fr}.hero{padding:25px}}@media print{body{background:#fff;color:#111}.hero,.card,.toc,details,.step{background:#fff}.toc{display:none}.layout{display:block}pre{white-space:pre-wrap;overflow:visible}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="eyebrow">CoffeeNotes • Feature update artifact</div>
+<h1>FlashList pagination, pull-to-refresh, retry, and Ionicons</h1>
+<p>This standalone walkthrough explains the complete app path from the React Native entry point to the updated Food Menu and Notes screens. It includes the new concepts, runtime behavior, source map, implementation code, tests, and the Android verification limitation.</p>
+<div class="meta"><span class="pill">Branch: week4/lists-and-icons</span><span class="pill">React Native 0.88.1</span><span class="pill">FlashList 2.3.3</span><span class="pill">Ionicons 14.0.0</span><span class="pill">PR #1</span></div>
+</header>
+<div class="layout">
+<nav class="toc"><strong>On this page</strong><a href="#result">1. What changed</a><a href="#startup">2. Complete app flow</a><a href="#architecture">3. File architecture</a><a href="#food">4. Food Menu working</a><a href="#notes">5. Notes working</a><a href="#icons">6. Ionicons working</a><a href="#concepts">7. New concepts</a><a href="#code">8. Implementation code</a><a href="#tests">9. Tests and commands</a><a href="#standup">10. Standup answers</a></nav>
+<div class="content">
+
+<section id="result">
+<h2>1. What changed</h2>
+<div class="grid">
+<div class="card"><h3>Food Menu</h3><p>Uses <code>FlashList</code>, loads 10 recipes per page, appends pages near the bottom, stops at the API total, supports pull-to-refresh, and shows footer retry when a later page fails.</p></div>
+<div class="card"><h3>Notes</h3><p>The main notes list now uses <code>FlashList</code>. Existing local add, edit, search, delete, and undo behavior is preserved.</p></div>
+<div class="card"><h3>Icons</h3><p>Tabs, drawer items, and the header menu button use Ionicons. Tabs select filled or outline names from the <code>focused</code> value.</p></div>
+<div class="card"><h3>Verification</h3><p>TypeScript and ESLint pass. New pagination tests pass. Android install is environment-blocked because <code>adb</code>, an emulator, and Java are unavailable.</p></div>
+</div>
+<div class="success"><strong>Production versus tests:</strong> production screens use FlashList. Jest maps FlashList to FlatList only in tests because FlashList v2 expects React Native's new architecture.</div>
+</section>
+
+<section id="startup">
+<h2>2. Complete app flow: where code starts and ends</h2>
+<div class="flow"><div class="step"><b>Native shell</b>Android/iOS launches the React Native runtime.</div><div class="arrow">→</div><div class="step"><b><code>index.js</code></b>Registers <code>App</code>.</div><div class="arrow">→</div><div class="step"><b><code>App.tsx</code></b>Provides safe area and status bar.</div><div class="arrow">→</div><div class="step"><b><code>Navigation</code></b>Provides auth and navigation.</div><div class="arrow">→</div><div class="step"><b><code>RootStack</code></b>Chooses Login or protected app.</div></div>
+<pre><code>Native Android/iOS launch
+  → index.js registers App
+  → App.tsx renders Navigation
+  → AuthProvider checks the saved Keychain token
+  → loading: show spinner
+  → no token: Login screen
+  → token exists: DrawerStack
+  → DrawerStack opens MainTabs
+  → MainTabs opens Home
+  → Home can open FoodMenu or Notes
+  → FoodMenu/Notes render the updated lists</code></pre>
+<h3>Entry point: <code>index.js</code></h3>
+<pre><code>import 'react-native-gesture-handler';
+import { AppRegistry } from 'react-native';
+import App from './App';
+import { name as appName } from './app.json';
+
+AppRegistry.registerComponent(appName, () =&gt; App);</code></pre>
+<h3>Application root: <code>App.tsx</code></h3>
+<pre><code>function App() {
+  return (
+    &lt;SafeAreaProvider&gt;
+      &lt;StatusBar barStyle="light-content" /&gt;
+      &lt;Navigation /&gt;
+    &lt;/SafeAreaProvider&gt;
+  );
+}</code></pre>
+<h3>Navigation root: <code>src/services/Navigation/index.tsx</code></h3>
+<pre><code>export default function Navigation() {
+  return (
+    &lt;AuthProvider&gt;
+      &lt;NavigationContainer&gt;
+        &lt;RootStack /&gt;
+      &lt;/NavigationContainer&gt;
+    &lt;/AuthProvider&gt;
+  );
+}</code></pre>
+<h3>Runtime route tree</h3>
+<pre><code>NavigationContainer
+└── AuthProvider
+    └── RootStack
+        ├── Login                         when token is absent
+        └── DrawerStack                   when token exists
+            ├── MainTabs
+            │   ├── Home
+            │   ├── Offers
+            │   └── Profile
+            ├── About
+            └── Contact
+
+RootStack also owns:
+  CoffeeMenu → DrinkDetail
+  Notes
+  FoodMenu → RecipeDetail</code></pre>
+</section>
+
+<section id="architecture">
+<h2>3. File architecture</h2>
+<div class="tree">CoffeeNotes/
+├── index.js                                      <span class="muted"># native-to-JS start</span>
+├── App.tsx                                       <span class="muted"># application root</span>
+├── package.json                                  <span class="changed"># new dependencies</span>
+├── yarn.lock                                     <span class="changed"># locked packages</span>
+├── jest.config.js / jest.setup.js                <span class="changed"># test support</span>
+├── __tests__/
+│   ├── Api.test.ts                               <span class="changed"># skip/limit API contract</span>
+│   └── FoodMenu.test.tsx                         <span class="changed"># paging/refresh/retry</span>
+└── src/
+    ├── services/Api/index.ts                     <span class="changed"># getRecipes(skip)</span>
+    ├── services/Navigation/
+    │   ├── index.tsx / RootStack.tsx             <span class="muted"># providers/routes</span>
+    │   ├── TabStack.tsx                          <span class="changed"># tabBarIcon</span>
+    │   └── DrawerStack.tsx                       <span class="changed"># drawerIcon</span>
+    ├── components/Navigation/MenuButton/
+    │   └── index.tsx                             <span class="changed"># Ionicons menu</span>
+    └── modules/
+        ├── FoodMenu/index.tsx                    <span class="changed"># FlashList UI</span>
+        ├── FoodMenu/hooks/useRecipes.ts          <span class="changed"># paging state</span>
+        └── Notes/index.tsx                       <span class="changed"># FlashList notes</span></div>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Responsibility</th><th>Feature boundary</th></tr></thead><tbody>
+<tr><td>API service</td><td>Builds Axios requests and returns typed data.</td><td><code>getRecipes(skip)</code> sends <code>skip</code> and <code>limit: 10</code>.</td></tr>
+<tr><td>Food hook</td><td>Owns request state and list data.</td><td>Separates initial loading, refresh, and pagination.</td></tr>
+<tr><td>Food screen</td><td>Connects hook state to list props.</td><td>Uses <code>onEndReached</code>, empty state, and footer state.</td></tr>
+<tr><td>Notes screen</td><td>Renders local note state.</td><td>Only the main list implementation changes.</td></tr>
+<tr><td>Navigation</td><td>Owns tab and drawer presentation.</td><td>Uses <code>tabBarIcon</code> and <code>drawerIcon</code>.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="food">
+<h2>4. Food Menu working</h2>
+<h3>Initial load</h3>
+<pre><code>FoodMenu mounts
+  → useRecipes starts with loading = true
+  → getRecipes(0)
+  → API sends limit = 10 and skip = 0
+  → recipes = first page
+  → total = response.total
+  → nextSkip = response.skip + response.recipes.length
+  → loading = false
+  → FlashList renders the first page</code></pre>
+<h3>Pagination and stop condition</h3>
+<pre><code>onEndReached={loadMore}
+  → return if loading, refreshing, or page lock is active
+  → return if nextSkip &gt;= total
+  → loadingMore = true
+  → getRecipes(nextSkip)
+  → append response.recipes
+  → advance nextSkip using the server page
+  → loadingMore = false</code></pre>
+<p><code>nextSkip</code> is separate from <code>recipes.length</code>. A locally added dish is inserted at the front, so the visible list length is not the number of server records already requested.</p>
+<h3>Refresh and errors</h3>
+<pre><code>refreshing={refreshing}
+onRefresh={refresh}</code></pre>
+<p>Refresh requests <code>getRecipes(0)</code>, replaces the list, resets pagination, and shows the top refresh spinner without replacing existing rows with the full initial loader.</p>
+<div class="grid"><div class="card"><h3>Initial page error</h3><p><code>ListEmptyComponent</code> shows the friendly error and <code>Try again</code> when no recipes exist.</p></div><div class="card"><h3>Later page error</h3><p>Existing recipes stay visible. <code>ListFooterComponent</code> shows <code>Couldn't load more</code> and <code>Retry</code>.</p></div></div>
+<p>The synchronous <code>loadingMoreRef</code> lock prevents repeated <code>onEndReached</code> calls from requesting the same page twice.</p>
+</section>
+
+<section id="notes">
+<h2>5. Notes working</h2>
+<pre><code>Notes mounts
+  → useNotes reads notes from the existing MMKV-backed storage
+  → searchText filters notes
+  → FlashList receives the filtered notes array
+  → NoteItem renders Edit/Delete actions
+  → existing add/update/delete/undo logic persists the result</code></pre>
+<p>The Notes migration is intentionally narrow: the data hook, search box, form modal, delete behavior, and undo behavior remain unchanged.</p>
+</section>
+
+<section id="icons">
+<h2>6. Ionicons working</h2>
+<div class="table-wrap"><table><thead><tr><th>Surface</th><th>Icon names</th><th>Color and size</th></tr></thead><tbody>
+<tr><td>Home tab</td><td><code>home</code> / <code>home-outline</code></td><td>Provided by <code>tabBarIcon</code>.</td></tr>
+<tr><td>Offers tab</td><td><code>pricetag</code> / <code>pricetag-outline</code></td><td>Provided by <code>tabBarIcon</code>.</td></tr>
+<tr><td>Profile tab</td><td><code>person</code> / <code>person-outline</code></td><td>Provided by <code>tabBarIcon</code>.</td></tr>
+<tr><td>Drawer</td><td><code>home</code>, <code>information-circle</code>, <code>mail</code></td><td>Drawer tint values from <code>Colors.ts</code>.</td></tr>
+<tr><td>Menu button</td><td><code>menu</code></td><td><code>Colors.text</code>, size 24.</td></tr>
+</tbody></table></div>
+<pre><code>import { Ionicons } from '@react-native-vector-icons/ionicons/static';
+
+const renderTabIcon = (filledName, outlineName) =&gt; ({
+  color,
+  size,
+  focused,
+}) =&gt; (
+  &lt;Ionicons
+    name={focused ? filledName : outlineName}
+    color={color}
+    size={size}
+  /&gt;
+);</code></pre>
+<p>The static import is suitable for a native build with the bundled font. React Native autolinking handles the Android library; a configured Android rebuild is still required.</p>
+</section>
+
+<section id="concepts">
+<h2>7. New concepts introduced</h2>
+<div class="grid">
+<div class="card"><h3>FlashList</h3><p>A virtualized, recycling list from Shopify. It avoids creating every row at once and is useful for growing or expensive lists.</p></div>
+<div class="card"><h3><code>onEndReached</code></h3><p>Starts the next page near the list end. It must be guarded because it may fire repeatedly.</p></div>
+<div class="card"><h3><code>ListEmptyComponent</code></h3><p>Owns initial loading, first-load error, and no-data states when the list has no rows.</p></div>
+<div class="card"><h3><code>ListFooterComponent</code></h3><p>Owns the small loading-more spinner and later-page retry state.</p></div>
+<div class="card"><h3>Separate loading states</h3><p><code>loading</code> is initial load, <code>refreshing</code> is pull-to-refresh, and <code>loadingMore</code> is a later page.</p></div>
+<div class="card"><h3>Server offset</h3><p><code>nextSkip</code> tracks server progress independently from the visible array, which may contain a locally added dish.</p></div>
+<div class="card"><h3>Navigation icon callbacks</h3><p><code>tabBarIcon</code> receives <code>focused</code>; <code>drawerIcon</code> receives the current tint and size.</p></div>
+<div class="card"><h3>Test-only substitution</h3><p>Jest maps FlashList to FlatList so unit tests do not require the native/new-architecture runtime.</p></div>
+</div>
+</section>
+
+<section id="code">
+<h2>8. Implementation code</h2>
+<p>These are the key code paths added or changed in the feature.</p>
+<details open><summary>API: <code>src/services/Api/index.ts</code></summary><pre><code>export const getRecipes = async (skip: number): Promise&lt;RecipesResponse&gt; =&gt; {
+  const response = await api.get&lt;RecipesResponse&gt;('/recipes', {
+    params: {
+      delay: 3000,
+      limit: 10,
+      skip,
+      select: 'name,image,cuisine,rating',
+    },
+  });
+  return response.data;
+};</code></pre></details>
+<details open><summary>Hook: <code>src/modules/FoodMenu/hooks/useRecipes.ts</code></summary><pre><code>const [recipes, setRecipes] = useState&lt;RecipeSummary[]&gt;([]);
+const [total, setTotal] = useState(0);
+const [loading, setLoading] = useState(true);
+const [refreshing, setRefreshing] = useState(false);
+const [loadingMore, setLoadingMore] = useState(false);
+const [error, setError] = useState('');
+const [loadMoreError, setLoadMoreError] = useState('');
+const [nextSkip, setNextSkip] = useState(0);
+const loadingMoreRef = useRef(false);
+
+const loadMore = async () =&gt; {
+  if (loading || refreshing || loadingMoreRef.current || nextSkip &gt;= total) return;
+
+  loadingMoreRef.current = true;
+  setLoadingMore(true);
+  setLoadMoreError('');
+
+  try {
+    const response = await getRecipes(nextSkip);
+    setRecipes(previous =&gt; [...previous, ...response.recipes]);
+    setTotal(response.total);
+    setNextSkip(response.skip + response.recipes.length);
+  } catch (requestError) {
+    console.log(requestError);
+    setLoadMoreError("Couldn't load more");
+  } finally {
+    loadingMoreRef.current = false;
+    setLoadingMore(false);
+  }
+};</code></pre></details>
+<details open><summary>Food Menu: <code>src/modules/FoodMenu/index.tsx</code></summary><pre><code>&lt;FlashList
+  data={recipes}
+  keyExtractor={recipe =&gt; recipe.id.toString()}
+  onEndReached={loadMore}
+  onEndReachedThreshold={0.5}
+  refreshing={refreshing}
+  onRefresh={refresh}
+  ListEmptyComponent={/* initial loader, error, or empty state */}
+  renderItem={({ item }) =&gt; &lt;RecipeRow recipe={item} /&gt;}
+  ListFooterComponent={
+    loadingMore ? (
+      &lt;ActivityIndicator size="small" /&gt;
+    ) : loadMoreError !== '' ? (
+      &lt;Pressable onPress={loadMore}&gt;
+        &lt;Text&gt;Retry&lt;/Text&gt;
+      &lt;/Pressable&gt;
+    ) : null
+  }
+/&gt;</code></pre></details>
+<details><summary>Notes: <code>src/modules/Notes/index.tsx</code></summary><pre><code>&lt;FlashList
+  data={notes}
+  keyExtractor={item =&gt; item.id}
+  ListHeaderComponent={/* title, undo, search, add button */}
+  ListEmptyComponent={/* no notes or no matching notes */}
+  renderItem={({ item }) =&gt; (
+    &lt;NoteItem note={item} onEdit={handleEdit} onDelete={deleteNote} /&gt;
+  )}
+/&gt;</code></pre></details>
+<details><summary>Tabs, drawer, and menu</summary><pre><code>// TabStack.tsx
+tabBarIcon: renderTabIcon('home', 'home-outline')
+tabBarIcon: renderTabIcon('pricetag', 'pricetag-outline')
+tabBarIcon: renderTabIcon('person', 'person-outline')
+
+// DrawerStack.tsx
+drawerIcon: renderDrawerIcon('home')
+drawerIcon: renderDrawerIcon('information-circle')
+drawerIcon: renderDrawerIcon('mail')
+
+// MenuButton/index.tsx
+&lt;Ionicons name="menu" color={Colors.text} size={24} /&gt;</code></pre></details>
+<details><summary>Dependencies and Jest support</summary><pre><code>// package.json
+"@shopify/flash-list": "^2.3.3",
+"@react-native-vector-icons/ionicons": "^14.0.0"
+
+// jest.setup.js
+jest.mock('@shopify/flash-list', () =&gt; {
+  const { FlatList } = require('react-native');
+  return { FlashList: FlatList };
+});</code></pre></details>
+</section>
+
+<section id="tests">
+<h2>9. Tests and commands</h2>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th>Result</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>TypeScript</td><td>Passed</td><td>Validates new imports, list props, icon names, and hook types.</td></tr>
+<tr><td>ESLint</td><td>Passed</td><td>Validates changed source and tests.</td></tr>
+<tr><td>Targeted Jest</td><td>11 passed</td><td>Offsets, pagination, duplicate protection, refresh replacement, and retry.</td></tr>
+<tr><td>Full Jest run</td><td>22 passed; RecipeDetail passed alone</td><td>One existing RecipeDetail test timed out once in the full mounted-filesystem run.</td></tr>
+<tr><td>Android install</td><td>Environment blocked</td><td>No <code>adb</code>, emulator, or Java/JAVA_HOME.</td></tr>
+</tbody></table></div>
+<pre><code>yarn install
+yarn lint
+node node_modules/typescript/bin/tsc --noEmit
+yarn test --runInBand
+yarn android</code></pre>
+</section>
+
+<section id="standup">
+<h2>10. Standup answers</h2>
+<h3>What does FlashList do differently from ScrollView with map?</h3>
+<p><code>ScrollView</code> with <code>map</code> creates every row immediately. FlashList virtualizes and recycles rows, so it uses less memory and scrolls more smoothly as the list grows.</p>
+<h3>What is the difference between loading, refreshing, and loadingMore?</h3>
+<ul><li><strong>loading:</strong> first page or full initial retry; the empty state shows the main loader.</li><li><strong>refreshing:</strong> pull-to-refresh; existing rows remain visible while page zero reloads.</li><li><strong>loadingMore:</strong> later page; existing rows remain visible while the footer spinner appears.</li></ul>
+<h3>How does the code stop loading more?</h3>
+<p>The API gives <code>total</code>. The hook advances <code>nextSkip</code> by the server page length and returns early when <code>nextSkip &gt;= total</code>. The lock also returns early while a page request is already active.</p>
+</section>
+
+<div class="footer"><strong>Artifact status:</strong> this HTML file is intentionally uncommitted. It documents branch <code>week4/lists-and-icons</code> and the current implementation.</div>
+</div>
+</div>
+</main>
+</body>
+</html>
+

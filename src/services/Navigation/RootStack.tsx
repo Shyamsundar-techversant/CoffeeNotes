@@ -24,6 +24,7 @@ const renderCoffeeMenuHeader = () => <HeaderTitle image={coffeeIcon} title="Our 
 
 export default function RootStack() {
   const { token, isLoading } = useAuth();
+  const isAuthenticated = Boolean(token);
 
   if (isLoading) {
     return (
@@ -35,8 +36,8 @@ export default function RootStack() {
 
   return (
     <Stack.Navigator
-      key={token ? 'authenticated' : 'unauthenticated'}
-      initialRouteName={token ? StaticVariables.PAGE_DRAWER : StaticVariables.PAGE_LOGIN}
+      key={isAuthenticated ? 'authenticated' : 'unauthenticated'}
+      initialRouteName={isAuthenticated ? StaticVariables.PAGE_DRAWER : StaticVariables.PAGE_LOGIN}
       screenOptions={{
         headerStyle: { backgroundColor: Colors.background },
         headerTintColor: Colors.text,
@@ -44,39 +45,32 @@ export default function RootStack() {
         contentStyle: { backgroundColor: Colors.background },
       }}
     >
-      {token && (
-        <Stack.Screen
-          name={StaticVariables.PAGE_DRAWER}
-          component={DrawerStack}
-          options={{ headerShown: false }}
-        />
-      )}
-      {token && (
-        <Stack.Screen
-          name={StaticVariables.PAGE_COFFEE_MENU}
-          component={CoffeeMenu}
-          options={{ headerTitle: renderCoffeeMenuHeader }}
-        />
-      )}
-      {token && (
-        <Stack.Screen
-          name={StaticVariables.PAGE_NOTES}
-          component={Notes}
-          options={{ headerTitle: renderNotesHeader }}
-        />
-      )}
-      {token && <Stack.Screen name={StaticVariables.PAGE_DRINK_DETAIL} component={DrinkDetail} />}
-      {token && (
-        <Stack.Screen
-          name={StaticVariables.PAGE_FOOD_MENU}
-          component={FoodMenu}
-          options={{ title: 'Food Menu' }}
-        />
-      )}
-      {token && (
-        <Stack.Screen name={StaticVariables.PAGE_RECIPE_DETAIL} component={RecipeDetail} />
-      )}
-      {!token && (
+      {isAuthenticated ? (
+        <Stack.Group>
+          <Stack.Screen
+            name={StaticVariables.PAGE_DRAWER}
+            component={DrawerStack}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name={StaticVariables.PAGE_COFFEE_MENU}
+            component={CoffeeMenu}
+            options={{ headerTitle: renderCoffeeMenuHeader }}
+          />
+          <Stack.Screen
+            name={StaticVariables.PAGE_NOTES}
+            component={Notes}
+            options={{ headerTitle: renderNotesHeader }}
+          />
+          <Stack.Screen name={StaticVariables.PAGE_DRINK_DETAIL} component={DrinkDetail} />
+          <Stack.Screen
+            name={StaticVariables.PAGE_FOOD_MENU}
+            component={FoodMenu}
+            options={{ title: 'Food Menu' }}
+          />
+          <Stack.Screen name={StaticVariables.PAGE_RECIPE_DETAIL} component={RecipeDetail} />
+        </Stack.Group>
+      ) : (
         <Stack.Screen
           name={StaticVariables.PAGE_LOGIN}
           component={Login}

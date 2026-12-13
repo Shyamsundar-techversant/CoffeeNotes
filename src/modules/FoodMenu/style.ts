@@ -137,6 +137,11 @@ export default StyleSheet.create({
     color: theme.colors.primary,
     paddingTop: 24,
   },
+  loadingFooter: {
+    alignItems: 'center',
+    minHeight: 52,
+    paddingVertical: 16,
+  },
   pressed: {
     opacity: 0.7,
   },

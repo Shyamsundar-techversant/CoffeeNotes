@@ -102,7 +102,13 @@ export default function FoodMenu() {
         }
         ListFooterComponent={
           loadingMore ? (
-            <ActivityIndicator color={styles.loading.color} testID="foodMenuLoadingMore" />
+            <View style={styles.loadingFooter}>
+              <ActivityIndicator
+                color={styles.loading.color}
+                size="small"
+                testID="foodMenuLoadingMore"
+              />
+            </View>
           ) : loadMoreError !== '' ? (
             <View style={styles.stateContainer}>
               <Text style={styles.stateText}>{loadMoreError}</Text>
