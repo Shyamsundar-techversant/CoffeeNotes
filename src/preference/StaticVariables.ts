@@ -1,6 +1,7 @@
 const StaticVariables = {
   KEYCHAIN_SERVICE: 'CoffeeNotes',
   KEY_NOTES: 'notes',
+  KEY_PROFILE_PHOTO: 'profilePhoto',
   PAGE_DRAWER: 'Drawer',
   PAGE_COFFEE_MENU: 'CoffeeMenu',
   PAGE_NOTES: 'Notes',
