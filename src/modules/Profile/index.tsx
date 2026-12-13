@@ -1,18 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../services/Context/AuthContext';
+import ProfilePhoto from './components/ProfilePhoto';
 import styles from './style';
 
 export default function Profile() {
   const { signOut } = useAuth();
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        <View style={styles.initialsCircle}>
-          <Text style={styles.initials}>CN</Text>
-        </View>
+        <ProfilePhoto photoUri={photoUri} onPhotoChange={setPhotoUri} />
         <Text style={styles.name}>Coffee Notes</Text>
         <Text style={styles.email}>hello@coffeenotes.app</Text>
         <Text style={styles.detail}>Favourite drink: Latte</Text>
